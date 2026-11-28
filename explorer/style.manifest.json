@@ -1,7 +1,7 @@
 {
-  "built": "2026-11-27",
+  "built": "2026-11-28",
   "bundle": {
-    "colormaps": 120,
+    "colormaps": 129,
     "file": "custom-modes.json",
     "modes": [
       "brass-foam",
@@ -41,7 +41,9 @@
       "grain-fans",
       "draped-folds",
       "chrome-whorl",
+      "chrome-whorl-log",
       "dew-bloom",
+      "dew-bloom-log",
       "filigree-dials",
       "feather-plumes",
       "hollow-webs",
@@ -59,7 +61,7 @@
       "netted-leaves"
     ],
     "schema": 1,
-    "sha256": "df67afdb229c77b0dcb488c730804a37acec907f7366dd6f701292c19306bcb6"
+    "sha256": "39efbc1e78148e49ad7dbaf6aa6c3c5614edff1462af268401c791551bfd903b"
   },
   "crate": "explorer/style-wasm",
   "dependencies": [
@@ -76,9 +78,9 @@
   "rustc": "1.96.0 (ac68faa20 2026-05-25)",
   "schema": 1,
   "trees": {
-    "data/palettes": "9828c76ab15bdf803593dbec9e109e2bc7584919",
-    "data/styles": "b783d5be7a4bf0fc7d3cd27c6c30c3fe751e25e6",
+    "data/palettes": "c7f524518b647f337ea820ed437fc66ae6a6e90b",
+    "data/styles": "baa93567051809a9469547ba9246913c07453509",
     "engine": "078940238748e2ec3e77b0b81edbb99b6b05268a",
-    "style-wasm": "e7adfd80b5d774e30e6b9ec50882f61ab66b273f"
+    "style-wasm": "8a59146a376dfb648b81ea5bd532fd36298b1d63"
   }
 }

@@ -98,15 +98,16 @@ const EXAMPLES = bundle.modes.flatMap((mode) => mode.shown.map((shown, index) =>
  *  7074d32 (094) moved both published stacks to their kept readings. Since ef6bd46 (107)
  *  five fewer, with their modes deleted (ember-rose, teal-nebula, mercury-tubes,
  *  gilded-leaves, glass-orbs); every showcase keep 107 added is a keep of its published
- *  stack. Since 436184b (108) cube-facets' five, its stack's facet count published as a
- *  knob whose setting no keep's stack reads back. */
+ *  stack. Since 5652962 (111) six fewer: cube-facets' five are reached again, `asRead`
+ *  filling a post stage's `opacity` as its `facets` knob spells it (they were unreached
+ *  since 436184b, 108), and satin-spiral's second (`glossy_spirals__1`) by `withoutDropped`,
+ *  its entry's layer at opacity 0 left out of the keep. */
 const UNREACHED = [
   "teal_filaments__1",
   "star_eye__2",
   "flame_veil_chalk__2",
   "flame_wisp_amber__0",
   "flame_wisp_spark__0",
-  "glossy_spirals__1",
   "banded_lines__1",
   "scaled_folds__0",
   "tri_mosaic__1",
@@ -121,19 +122,14 @@ const UNREACHED = [
   "feather_plumes__0",
   "storm_clouds__0",
   "starburst_veils__0",
-  "cube_facets__0",
-  "cube_facets__1",
-  "cube_facets__2",
-  "cube_facets__3",
-  "cube_facets__4",
 ];
 
-test("the bundle is the 53 published modes in two tiers, each with an example", () => {
+test("the bundle is the 55 published modes in two tiers, each with an example", () => {
   assert.equal(bundle.schema, 1);
-  assert.equal(bundle.modes.length, 53);
+  assert.equal(bundle.modes.length, 55);
   const tiers = bundle.modes.map((mode) => tierOf(mode));
   assert.equal(tiers.filter((tier) => tier === "curated").length, 13);
-  assert.equal(tiers.filter((tier) => tier === "lab").length, 40);
+  assert.equal(tiers.filter((tier) => tier === "lab").length, 42);
   for (const mode of bundle.modes) {
     assert.ok(mode.shown.length > 0, mode.name);
     // A curated mode has four or five knobs (the catalog's tier rule); a lab mode may have none.
@@ -170,13 +166,16 @@ test("an example opens at the mode's defaults, plus the setting that reproduces 
   });
 });
 
-test("each mode offers one button a picture: 252 of the 254 keeps", () => {
+test("each mode offers one button a picture: 287 of the 291 keeps", () => {
   const offered = bundle.modes.flatMap((mode) => offeredExamples(mode, encode).map(({ index }) => `${mode.style}__${index}`));
-  assert.equal(offered.length, 252);
-  assert.equal(EXAMPLES.length, 254);
+  assert.equal(offered.length, 287);
+  assert.equal(EXAMPLES.length, 291);
   // star-eye's third keep draws its second's picture under the published settings, and
   // draped-folds' second its first's (both kept at the same place under round variants).
-  const unoffered = ["star_eye__2", "draped_folds__1"];
+  // Since 111, dew-bloom's fourth and cube-facets' sixth are its try-again re-keeps of the
+  // showcase tile at c06, filed into the entry the first showcase keep opens on: the same
+  // button as dew-bloom's second and cube-facets' second.
+  const unoffered = ["star_eye__2", "draped_folds__1", "dew_bloom__3", "cube_facets__5"];
   assert.deepEqual(
     EXAMPLES.map(([, , id]) => id).filter((id) => !offered.includes(id)),
     unoffered,

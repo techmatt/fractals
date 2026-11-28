@@ -122,6 +122,7 @@
 {"schema": 1, "kind": "palette", "name": "Coral Nocturne", "cyclic": true, "hue": "red", "source": "authored"}
 {"schema": 1, "kind": "palette", "name": "coral_spirals", "cyclic": false, "hue": "red", "source": "converted"}
 {"schema": 1, "kind": "palette", "name": "crimson_cubes", "cyclic": false, "hue": "red", "source": "converted"}
+{"schema": 1, "kind": "palette", "name": "crimson_cubes_fine", "cyclic": false, "hue": "red", "source": "converted"}
 {"schema": 1, "kind": "palette", "name": "delphic-oracle-25", "cyclic": true, "hue": "red", "source": "extracted"}
 {"schema": 1, "kind": "palette", "name": "Drape & Shadow", "cyclic": true, "hue": "red", "source": "authored"}
 {"schema": 1, "kind": "palette", "name": "Ember Against Steel", "cyclic": true, "hue": "red", "source": "authored"}
@@ -251,6 +252,7 @@
 {"schema": 1, "kind": "palette", "name": "crisis_smooth", "cyclic": true, "hue": "orange", "source": "converted"}
 {"schema": 1, "kind": "palette", "name": "crystal-flood-25", "cyclic": true, "hue": "orange", "source": "extracted"}
 {"schema": 1, "kind": "palette", "name": "cube_facets", "cyclic": false, "hue": "orange", "source": "converted"}
+{"schema": 1, "kind": "palette", "name": "cube_facets_fine", "cyclic": false, "hue": "orange", "source": "converted"}
 {"schema": 1, "kind": "palette", "name": "desire-framed-25", "cyclic": true, "hue": "orange", "source": "extracted"}
 {"schema": 1, "kind": "palette", "name": "dessert-union-25", "cyclic": true, "hue": "orange", "source": "extracted"}
 {"schema": 1, "kind": "palette", "name": "draped_folds", "cyclic": false, "hue": "orange", "source": "converted"}
@@ -926,6 +928,7 @@
 {"schema": 1, "kind": "palette", "name": "Delft Deep", "cyclic": true, "hue": "blue", "source": "authored"}
 {"schema": 1, "kind": "palette", "name": "Ember Standard", "cyclic": true, "hue": "blue", "source": "authored"}
 {"schema": 1, "kind": "palette", "name": "filigree_dials", "cyclic": false, "hue": "blue", "source": "converted"}
+{"schema": 1, "kind": "palette", "name": "filigree_dials_coarse", "cyclic": false, "hue": "blue", "source": "converted"}
 {"schema": 1, "kind": "palette", "name": "flame_veil_chalk", "cyclic": false, "hue": "blue", "source": "converted"}
 {"schema": 1, "kind": "palette", "name": "flame_veil_violet", "cyclic": false, "hue": "blue", "source": "converted"}
 {"schema": 1, "kind": "palette", "name": "flame_wisp_spark", "cyclic": false, "hue": "blue", "source": "converted"}
@@ -1054,6 +1057,7 @@
 {"schema": 1, "kind": "palette", "name": "storm_clouds", "cyclic": false, "hue": "purple", "source": "converted"}
 {"schema": 1, "kind": "palette", "name": "Sulphur in the Vault", "cyclic": true, "hue": "purple", "source": "authored"}
 {"schema": 1, "kind": "palette", "name": "tempest_plumes", "cyclic": false, "hue": "purple", "source": "converted"}
+{"schema": 1, "kind": "palette", "name": "tempest_plumes_p4", "cyclic": false, "hue": "purple", "source": "converted"}
 {"schema": 1, "kind": "palette", "name": "Twilight Bridge", "cyclic": true, "hue": "purple", "source": "authored"}
 {"schema": 1, "kind": "palette", "name": "Twilight Procession", "cyclic": true, "hue": "purple", "source": "authored"}
 {"schema": 1, "kind": "palette", "name": "twilight_shifted", "cyclic": true, "hue": "purple", "source": "converted"}
@@ -1097,6 +1101,8 @@
 {"schema": 1, "kind": "palette", "name": "Damson and Ore", "cyclic": true, "hue": "magenta", "source": "authored"}
 {"schema": 1, "kind": "palette", "name": "Deep Iris Rise", "cyclic": true, "hue": "magenta", "source": "authored"}
 {"schema": 1, "kind": "palette", "name": "dew_bloom", "cyclic": false, "hue": "magenta", "source": "converted"}
+{"schema": 1, "kind": "palette", "name": "dew_bloom_p6still", "cyclic": false, "hue": "magenta", "source": "converted"}
+{"schema": 1, "kind": "palette", "name": "dew_bloom_p9ink", "cyclic": false, "hue": "magenta", "source": "converted"}
 {"schema": 1, "kind": "palette", "name": "dinlappi", "cyclic": true, "hue": "magenta", "source": "extracted"}
 {"schema": 1, "kind": "palette", "name": "doublevision", "cyclic": true, "hue": "magenta", "source": "extracted"}
 {"schema": 1, "kind": "palette", "name": "Ember in Orchid Ash", "cyclic": true, "hue": "magenta", "source": "authored"}

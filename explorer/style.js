@@ -322,12 +322,35 @@ function same(a, b) {
  *  `opacity` written where the stack leaves them to their serde defaults (`engine/src/
  *  style.rs`'s `Layer`: `normal`, `1.0`). A stack that comes to spell a default (wallpapers
  *  054: bronze_packing's layer 2 writes `opacity: 1.0`, so an entry can set it) draws what
- *  it drew, and its keeps are still reached. */
+ *  it drew, and its keeps are still reached. Each `post` stage's `opacity` is filled the
+ *  same way (wallpapers 111: cube_facets' `facets` knob spells it). Mirrors the sibling's
+ *  `style_catalog._as_read`. */
 function asRead(stack) {
-  if (!Array.isArray(stack?.layers)) return stack;
+  if (stack === null || typeof stack !== "object") return stack;
+  const out = { ...stack };
   // Both first, so that a member spelt and one left out compare in one key order.
-  const layers = stack.layers.map(({ blend = "normal", opacity = 1.0, ...rest }) => ({ blend, opacity, ...rest }));
-  return { ...stack, layers };
+  if (Array.isArray(stack.layers)) {
+    out.layers = stack.layers.map(({ blend = "normal", opacity = 1.0, ...rest }) => ({ blend, opacity, ...rest }));
+  }
+  if (Array.isArray(stack.post)) {
+    out.post = stack.post.map((stage) =>
+      stage !== null && typeof stage === "object" && !Array.isArray(stage) ? (({ opacity = 1.0, ...rest }) => ({ opacity, ...rest }))(stage) : stage,
+    );
+  }
+  return out;
+}
+
+/** `turned` less the layers its palette entry drops (`opacity` 0) when the keep was drawn
+ *  without them: an entry writes a layer a reading left out at opacity 0, which draws the
+ *  same picture. Only when exactly that many layers are missing from the keep (wallpapers
+ *  111, `style_catalog._without_dropped`). */
+function withoutDropped(turnedStack, keep) {
+  const ours = turnedStack?.layers;
+  const theirs = keep?.layers;
+  if (!Array.isArray(ours) || !Array.isArray(theirs) || theirs.length >= ours.length) return turnedStack;
+  const kept = ours.filter((layer) => layer.opacity !== 0);
+  if (kept.length !== theirs.length) return turnedStack;
+  return { ...turnedStack, layers: kept };
 }
 
 /** The stack members the module treats as whole numbers (`style-wasm`'s `INTEGER_MEMBERS`). */
@@ -397,7 +420,7 @@ export function exampleCustom(mode, shown) {
     const value = (theirs - offset) / scale;
     if (value >= knob.range[0] && value <= knob.range[1]) settings[knob.name] = value;
   }
-  const reached = same(asRead(turned(base, mode.knobs, settings)), asRead(keep));
+  const reached = same(withoutDropped(asRead(turned(base, mode.knobs, settings)), keep), asRead(keep));
   if (reached) custom.knobs = settings;
   return { custom, reached };
 }
@@ -449,7 +472,9 @@ export function offeredExamples(mode, encode) {
  * mode, palette and size of two Examples are often one. A place is its family, constants and
  * viewport, held as numbers, so a link's re-spelled decimal is still the same place; the
  * knobs are not part of it. Two Examples at one place (glass-beads' second and third) are
- * told apart by the palette entry each opens on, the view's own where it is one of them.
+ * told apart by the palette entry each opens on, the view's own where it is one of them, and
+ * two on one entry (cube-facets' fine and fine at facets 0.8, wallpapers 111) by the knob
+ * settings each opens with, the view's own where they are one's; else the first of them.
  */
 export function exampleAt(mode, view, encode) {
   const same = (text, field) => field !== undefined && Number(text) === Number(field.text);
@@ -459,11 +484,15 @@ export function exampleAt(mode, view, encode) {
     if (familyOf(family) !== view.family) continue;
     if (!constantsOf(family).every(([key, value]) => same(value, view.constants?.[key]))) continue;
     if (same(viewport.center_re, view.x) && same(viewport.center_im, view.y) && same(viewport.width, view.w)) {
-      here.push({ number: number + 1, palette: paletteOf(mode, custom).colormap });
+      here.push({ number: number + 1, palette: paletteOf(mode, custom).colormap, knobs: custom.knobs });
     }
   }
   const palette = view.custom ? paletteOf(mode, view.custom).colormap : null;
-  return (here.find((each) => each.palette === palette) ?? here[0])?.number ?? null;
+  const onPalette = here.filter((each) => each.palette === palette);
+  const knobs = view.custom?.knobs ?? {};
+  const sameKnobs = (each) =>
+    Object.keys(each.knobs).length === Object.keys(knobs).length && Object.entries(each.knobs).every(([name, value]) => Number(knobs[name]) === Number(value));
+  return (onPalette.find(sameKnobs) ?? onPalette[0] ?? here[0])?.number ?? null;
 }
 
 /** Output tiles of a `width × height` picture, the centre's first. */
