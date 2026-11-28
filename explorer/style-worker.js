@@ -36,9 +36,10 @@ self.onmessage = (event) => {
     return;
   }
   const { job } = message;
-  const { wasm, text, send, rgba, exported } = calls;
   const started = performance.now();
   try {
+    // Inside the `try`: a message after a failed start is answered `failed`, not thrown.
+    const { wasm, text, send, rgba, exported } = calls;
     if (message.kind === "open") {
       const summary = open(message.request);
       self.postMessage({ kind: "opened", job, summary, elapsed: performance.now() - started });

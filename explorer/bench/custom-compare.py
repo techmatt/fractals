@@ -14,7 +14,8 @@ A row stamped with its bundle's pin (`custom-pin.mjs`) is refused, as a `PIN` mi
 the native beside it was drawn at other source trees (its `<id>.native.json`), from a dirty
 sibling tree, or across a sibling commit: both sides at one pin, or the bytes say nothing.
 A row with no pin, or a native with no record of its own (`wasm-parity`'s), is compared
-and counted as unchecked.
+and counted as unchecked. The natives' records also name the sibling's `src/` (the Python
+that drew them), which no bundle pin carries: natives at more than one are said, not refused.
 """
 
 from __future__ import annotations
@@ -50,7 +51,8 @@ def refusal(pin: dict | None, record: Path) -> str | None:
     if native.get("moved"):
         return "the sibling moved while the native was drawn"
     ours, theirs = pin["trees"], native["trees"]
-    differ = sorted(tree for tree in set(ours) | set(theirs) if ours.get(tree) != theirs.get(tree))
+    # The trees the bundle was pinned at; a native also names `src`, held across the natives.
+    differ = sorted(tree for tree in ours if ours[tree] != theirs.get(tree))
     if differ:
         return (
             f"bundle pinned at {str(pin['commit'])[:8]}, native at {native['commit'][:8]}: "
@@ -64,6 +66,7 @@ def main(argv: list[str]) -> int:
     png = "--png" in argv
     record = ours / ("browser.jsonl" if png else "results.jsonl")
     missed = refused = unchecked = 0
+    drawn_at: dict[str, set[str]] = {}
     last = {}
     if png and not record.exists():
         ids = sorted(path.stem for path in ours.glob("*__*.png"))
@@ -89,6 +92,9 @@ def main(argv: list[str]) -> int:
             missed += 1
             continue
         pin, record = last.get(ident, {}).get("pin"), theirs / f"{ident}.native.json"
+        if record.exists():
+            for tree, id_ in json.loads(record.read_text())["trees"].items():
+                drawn_at.setdefault(tree, set()).add(id_)
         if pin is None or not record.exists():
             unchecked += 1
         elif (why := refusal(pin, record)) is not None:
@@ -123,6 +129,9 @@ def main(argv: list[str]) -> int:
     print(f"{total - missed} of {total} within item 026's tolerance")
     if unchecked:
         print(f"{unchecked} not held to a pin (no pin on the row, or no record beside the native)")
+    for tree, ids_ in sorted(drawn_at.items()):
+        if len(ids_) > 1:
+            print(f"note: the natives were drawn at {len(ids_)} versions of the sibling's {tree}/")
     return 1 if missed else 0
 
 

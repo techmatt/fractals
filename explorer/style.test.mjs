@@ -437,15 +437,22 @@ test("a download names the Example its view is at, at every Example of every mod
   }
 });
 
-test("the bundle as baked names fourteen old names", () => {
+test("the bundle as baked names fourteen old names, each opening a mode it carries", () => {
   // Wallpapers 083's `style bundle`: the styles merged into satin-spiral, smooth-bands,
-  // glass-beads and feather-plumes.
+  // glass-beads and feather-plumes (`bench/custom-counts.mjs`'s `aliases` line). Which old
+  // name opens which mode is the fixture's to test, below; here only that each still lands.
   const baked = aliasesOf(bundle);
   assert.equal(baked.size, 14);
-  assert.deepEqual(baked.get("lilac_kaleidoscope"), { name: "feather-plumes", palette: "lilac_plumes" });
-  assert.deepEqual(baked.get("copper_mail"), { name: "glass-beads", palette: "copper_mail" });
-  assert.deepEqual(baked.get("violet_star_arms"), { name: "satin-spiral", palette: null }, "the mode's own map");
-  assert.equal(parse("v=4&custom=lilac_kaleidoscope", CONTEXT).custom.name, "feather-plumes");
+  for (const [old, { name, palette }] of baked) {
+    const mode = modes.get(name);
+    assert.ok(mode, `${old} opens ${name}, which the bundle carries`);
+    assert.ok(!modes.has(old), `${old} is not also a mode's own name`);
+    if (palette !== null) {
+      assert.ok(palettesOf(mode).slice(1).some((entry) => entry.colormap === palette), `${old}: ${palette} is of ${name}'s set`);
+    }
+    const view = parse(`v=4&custom=${encode(old)}`, CONTEXT);
+    assert.deepEqual([view.custom.name, view.custom.palette], [name, palette], old);
+  }
 });
 
 test("the whole-number members are the module's own list", (context) => {

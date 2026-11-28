@@ -25,16 +25,22 @@ export function committedPin() {
   return pinOf(read("engine.manifest.json"), read("style.manifest.json"));
 }
 
+/** What a native reads beyond those: `style render` is the sibling's Python (`src/`) over
+ *  its engine. The bundle's pin names no `src` tree, so the compare holds it only across the
+ *  natives of one directory (a commit there mid-run is said, not refused). */
+export const NATIVE_TREES = [...TREES, "src"];
+
 /** The pin a native drawn now would be drawn at: the sibling checkout's HEAD and its trees,
- *  and `dirty`, any of those trees with uncommitted edits (a native from those has no pin). */
+ *  and `dirty`, any of those trees with uncommitted edits (a native from those has no pin).
+ *  An engine binary older than its tree is not seen here (the sibling's own warning). */
 export function siblingPin(sibling) {
   const git = (...args) => {
     const done = spawnSync("git", args, { cwd: sibling, encoding: "utf8" });
     if (done.status !== 0) throw new Error(`git ${args.join(" ")} in ${sibling}: ${done.stderr.trim()}`);
     return done.stdout.trim().split("\n");
   };
-  const [commit, ...ids] = git("rev-parse", "HEAD", ...TREES.map((tree) => `HEAD:${tree}`));
-  const trees = Object.fromEntries(TREES.map((tree, at) => [tree, ids[at]]));
-  const dirty = git("status", "--porcelain", "--", ...TREES).filter(Boolean).length > 0;
+  const [commit, ...ids] = git("rev-parse", "HEAD", ...NATIVE_TREES.map((tree) => `HEAD:${tree}`));
+  const trees = Object.fromEntries(NATIVE_TREES.map((tree, at) => [tree, ids[at]]));
+  const dirty = git("status", "--porcelain", "--", ...NATIVE_TREES).filter(Boolean).length > 0;
   return { commit, trees, dirty };
 }

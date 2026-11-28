@@ -41,16 +41,23 @@ for (const mode of bundle.modes) {
   const before = wasm.memory.buffer.byteLength;
   const opened = open(JSON.stringify(request));
   const t = performance.now();
-  if (opened.post === true) {
-    // A post stage reads the whole frame and is drawn in one pass, never tiled.
-    rgba(wasm.frame(opened.handle), width * height * 4);
-  } else {
-    text(wasm.measure(opened.handle, 0, 0, 0));
-    const [tw, th] = [Math.min(128, width), Math.min(128, height)];
-    rgba(wasm.tile(opened.handle, 0, 0, tw, th), tw * th * 4);
+  // A refusal (the glue throws the module's `last_error`) is that mode's row, and the run
+  // goes on to the next mode: the memory grown to before it is still what a worker keeps.
+  let refused;
+  try {
+    if (opened.post === true) {
+      // A post stage reads the whole frame and is drawn in one pass, never tiled.
+      rgba(wasm.frame(opened.handle), width * height * 4);
+    } else {
+      text(wasm.measure(opened.handle, 0, 0, 0));
+      const [tw, th] = [Math.min(128, width), Math.min(128, height)];
+      rgba(wasm.tile(opened.handle, 0, 0, tw, th), tw * th * 4);
+    }
+  } catch (error) {
+    refused = String(error?.message ?? error);
   }
   wasm.close(opened.handle);
   const after = wasm.memory.buffer.byteLength;
   const samples = width * height * 4;
-  console.log(JSON.stringify({ mode: mode.name, width, height, MB: +(after / 1048576).toFixed(1), perSample: Math.round((after - before) / samples), s: +((performance.now() - t) / 1000).toFixed(1) }));
+  console.log(JSON.stringify({ mode: mode.name, width, height, MB: +(after / 1048576).toFixed(1), perSample: Math.round((after - before) / samples), s: +((performance.now() - t) / 1000).toFixed(1), ...(refused === undefined ? {} : { refused }) }));
 }
