@@ -369,9 +369,10 @@ export function wholeKnob(knob) {
   return knob.set.every((target) => INTEGER_MEMBERS.has((typeof target === "string" ? target : target.path).split("/").at(-1)));
 }
 
-/** A stack with knob settings applied by the module's rule (`scale·value + offset`, whole
- *  where the member is). Only for deciding which settings reproduce a keep; the picture's
- *  own knobs are always the module's to apply. */
+/** A stack with knob settings applied by the module's rule (`scale·value + offset`, held at
+ *  a target's `min` where it names one, whole where the member is: `with_knobs`, wallpapers
+ *  116). Only for deciding which settings reproduce a keep; the picture's own knobs are
+ *  always the module's to apply. */
 export function turned(stack, knobs, settings) {
   const out = structuredClone(stack);
   for (const knob of knobs) {
@@ -382,7 +383,9 @@ export function turned(stack, knobs, settings) {
       const offset = typeof target === "string" ? 0 : (target.offset ?? 0);
       const steps = path.split("/").slice(1);
       const whole = INTEGER_MEMBERS.has(steps.at(-1));
-      const number = scale * settings[knob.name] + offset;
+      const floor = typeof target === "string" ? undefined : target.min;
+      const raw = scale * settings[knob.name] + offset;
+      const number = typeof floor === "number" ? Math.max(floor, raw) : raw;
       put(out, steps, whole ? roundEven(number) : number);
     }
   }

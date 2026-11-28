@@ -98,11 +98,11 @@ the page); each half is its own item.
    python explorer/bench/custom-compare.py out/browser out/natives --png
    ```
 
-   The tolerance is identical, on Windows; a miss is a finding, bar two kinds. A button
-   opening with Auto tone off `custom-natives.mjs` names and skips: hold it to
-   `wasm-parity`'s picture (`--stack keep` draws each keep's own stack against those). The
-   sibling's standing misses its `style-wasm/README.md` lists (*Parity: which run is owed*;
-   five multi-view flame stacks at 107). A miss only the browser run has (it presses each
+   The tolerance is identical, on Windows; a miss is a finding, bar one kind. A button
+   opening with Auto tone off (silk-waves' round-one keeps) `custom-natives.mjs` names and
+   skips: hold it to `wasm-parity`'s picture (`--stack keep` draws each keep's own stack
+   against those). The five flame-veil misses closed at wallpapers 116 (`libm`'s trig). A
+   miss only the browser run has (it presses each
    Example and saves through the Download row) is the page's. Look at its PNGs beside the
    keep JPEGs (`fractal-drive-sync/style-keeps/<style>/`) too. Every bench takes `--only`;
    the browser bench alone `--workers` and `--tier`; `custom-parity.mjs` splits with

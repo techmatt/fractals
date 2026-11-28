@@ -346,6 +346,18 @@ test("a whole-number knob in a link reads as the number the module draws", () =>
   assert.deepEqual(ink("v=4&custom=stirred-ink&knobs=stir_length:3.4"), {}, "3 is the default, left out");
 });
 
+test("a knob target's min holds its write at the floor, as the module's with_knobs does", () => {
+  // wallpapers 116: veil-drift's Brightness writes p10 = max(0, v - 0.162) beside the median.
+  const mode = modes.get("veil-drift");
+  const knob = mode.knobs.find((each) => each.name === "brightness");
+  assert.equal(knob.set[1].min, 0);
+  const low = turned(mode.stack, [knob], { brightness: knob.range[0] });
+  assert.equal(low.tone.median, knob.range[0]);
+  assert.equal(low.tone.p10, 0);
+  const high = turned(mode.stack, [knob], { brightness: 0.5 });
+  assert.equal(high.tone.p10, 0.5 - 0.162);
+});
+
 test("an unset knob is at its palette's tuned value, which the link leaves out and nothing else", () => {
   // 022_bug_hunt: greenhorn tunes brass-foam's Star rays to 0.5 (default 0.3); the slider
   // said 0.3, and setting 0.3 was read as no setting, which drew 0.5.

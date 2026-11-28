@@ -100,6 +100,7 @@ name = "fractal-engine"
 version = "0.1.0"
 dependencies = [
  "jpeg-encoder",
+ "libm",
  "num-complex",
  "png",
  "rayon",
@@ -118,6 +119,12 @@ name = "jpeg-encoder"
 version = "0.7.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a0370574b86f7eca156b9f298392b5e69a23f8c86f3f865add60bbc2e79467a6"
+
+[[package]]
+name = "libm"
+version = "0.2.16"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b6d2cec3eae94f9f509c767b45932f1ada8350c4bdb85af2fcab4a3c14807981"
 
 [[package]]
 name = "memchr"

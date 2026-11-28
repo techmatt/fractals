@@ -61,7 +61,7 @@
       "netted-leaves"
     ],
     "schema": 1,
-    "sha256": "39efbc1e78148e49ad7dbaf6aa6c3c5614edff1462af268401c791551bfd903b"
+    "sha256": "e5b2f7e174a08800b47da06802a75b21e82932acb42760e7009424df1c37e80f"
   },
   "crate": "explorer/style-wasm",
   "dependencies": [
@@ -69,8 +69,8 @@
   ],
   "modules": {
     "style.wasm": {
-      "gzip_bytes": 374672,
-      "raw_bytes": 1179627,
+      "gzip_bytes": 377117,
+      "raw_bytes": 1186343,
       "rustflags": ""
     }
   },
@@ -79,8 +79,8 @@
   "schema": 1,
   "trees": {
     "data/palettes": "c7f524518b647f337ea820ed437fc66ae6a6e90b",
-    "data/styles": "baa93567051809a9469547ba9246913c07453509",
-    "engine": "078940238748e2ec3e77b0b81edbb99b6b05268a",
-    "style-wasm": "8a59146a376dfb648b81ea5bd532fd36298b1d63"
+    "data/styles": "6ae3e15ae836d68fa39e323b2f778aa9109163ed",
+    "engine": "cfde828df7cd06e541f158be9704edbe83fceecf",
+    "style-wasm": "c67229b80f22d521009c9a0e6f03ea6272782cb8"
   }
 }
