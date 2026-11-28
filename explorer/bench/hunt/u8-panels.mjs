@@ -7,7 +7,7 @@ import { record } from "../output.mjs";
 import { fileURLToPath } from "node:url";
 import { Page, SITE, say, sleep } from "./lib.mjs";
 
-const debug = Number(process.argv[2] ?? 9480);
+const debug = Number(process.argv[2] ?? 0);
 const port = Number(process.argv[3] ?? SITE);
 const DOWNLOADS = fileURLToPath(new URL("../../../artifacts/hunt/downloads-u8/", import.meta.url));
 rmSync(DOWNLOADS, { recursive: true, force: true });

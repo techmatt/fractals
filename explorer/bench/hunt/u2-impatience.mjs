@@ -10,9 +10,9 @@
 import { record } from "../output.mjs";
 import { Page, SITE, say, sleep } from "./lib.mjs";
 
-const debug = Number(process.argv[2] ?? 9420);
+const debug = Number(process.argv[2] ?? 0);
 const page = await new Page({ debug, port: SITE }).start();
-const verifier = await new Page({ debug: debug + 1, port: SITE }).start();
+const verifier = await new Page({ debug: debug && debug + 1, port: SITE }).start();
 
 const findings = [];
 const rows = [];

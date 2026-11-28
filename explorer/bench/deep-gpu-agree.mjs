@@ -156,10 +156,9 @@ async function browserClose(port) {
   }
 }
 
-// A debugging port per run: on Windows a closed headless Chrome can hold its port a while
-// after it has stopped answering, and the next run's Chrome then never comes up on it.
-const DEBUG_PORT = Number(option("debug-port") ?? 9500 + Math.floor(Math.random() * 400));
-const page = await open({ port: DEBUG_PORT, width: 1600, height: 1000 });
+// Chrome picks the debugging port (`cdp.mjs`'s `open`), so runs side by side never share
+// one; `--debug-port` names one.
+const page = await open({ port: Number(option("debug-port") ?? 0), width: 1600, height: 1000 });
 const rows = [];
 let failed = 0;
 let adapter = null;
@@ -217,7 +216,7 @@ try {
 } finally {
   // `close` kills the process it launched, and on Windows the browser it started can outlive
   // it holding the debugging port, so the browser is asked to go first, on its own target.
-  await browserClose(DEBUG_PORT);
+  await browserClose(page.port);
   await page.close();
 }
 

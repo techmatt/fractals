@@ -9,7 +9,7 @@
 import { record } from "../output.mjs";
 import { Page, say, sleep } from "./lib.mjs";
 
-const debug = Number(process.argv[2] ?? 9450);
+const debug = Number(process.argv[2] ?? 0);
 const ACTIONS = Number(process.argv[3] ?? 300);
 const findings = [];
 const rows = [];
@@ -142,7 +142,7 @@ const RESOURCES = [
 say("U5: each resource failed at the door");
 for (const what of RESOURCES) {
   const name = `failed fetch: ${what}`;
-  const page = await new Page({ debug: debug + 1 }).start();
+  const page = await new Page({ debug: debug && debug + 1 }).start();
   const row = { name };
   try {
     await page.send("Fetch.enable", { patterns: [{ urlPattern: "*" }] });
@@ -186,7 +186,7 @@ for (const what of RESOURCES) {
 say("U5: the whole page on a slow link");
 {
   const name = "slow network";
-  const page = await new Page({ debug: debug + 2 }).start();
+  const page = await new Page({ debug: debug && debug + 2 }).start();
   try {
     await page.send("Network.enable");
     await page.send("Network.emulateNetworkConditions", {
@@ -220,7 +220,7 @@ const STORAGE = [
 say("U5: storage that is not what the page left there");
 for (const [what, value] of STORAGE) {
   const name = `saved storage: ${what}`;
-  const page = await new Page({ debug: debug + 3 }).start();
+  const page = await new Page({ debug: debug && debug + 3 }).start();
   const row = { name };
   try {
     // Reach the origin first, plant the value, then load the page over it.
@@ -256,7 +256,7 @@ for (const [what, value] of STORAGE) {
 say("U5: the stored switches, set to junk");
 {
   const name = "stored switches";
-  const page = await new Page({ debug: debug + 4 }).start();
+  const page = await new Page({ debug: debug && debug + 4 }).start();
   try {
     await page.open("", { settle: 300, limit: 40 });
     await page.ev(`(() => {

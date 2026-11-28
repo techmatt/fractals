@@ -186,9 +186,9 @@ const unrecoverable = `(() => { navigator.gpu.requestAdapter = async () => null;
 
 // ---------------------------------------------------------------------- references
 
-const debug = 9500 + Math.floor(Math.random() * 380);
-const ref = await open({ port: debug, width: 1920, height: 1055 });
-const page = await open({ port: debug + 9, width: 1920, height: 1055 });
+// Chrome picks each debugging port (`cdp.mjs`'s `open`).
+const ref = await open({ width: 1920, height: 1055 });
+const page = await open({ width: 1920, height: 1055 });
 for (const each of [ref, page]) await each.send("Page.addScriptToEvaluateOnNewDocument", { source: INSTRUMENT });
 
 const cases = [];

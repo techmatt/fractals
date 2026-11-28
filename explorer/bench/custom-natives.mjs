@@ -16,6 +16,10 @@
 // process at a time, in about 20 s each. An Example whose picture is already in the out dir
 // is skipped, so a run picks up where one stopped. An Example whose button opens with Auto
 // tone off (`autotone=0`) has no `style render` flag for it, and is named and skipped.
+// Each native's `<id>.native.json` records the sibling's HEAD and source trees it was drawn
+// at (`custom-pin.mjs`'s `siblingPin`), read before and after the render: a sibling commit
+// mid-run shows in `custom-compare.py`, which refuses a native whose trees are not the pin
+// its Node or page row was drawn at.
 //
 // Needs the sibling checkout beside this one, with its `.venv`.
 
@@ -26,6 +30,7 @@ import { fileURLToPath } from "node:url";
 
 import { encode } from "../permalink.js";
 import { offeredExamples, palettesOf } from "../style.js";
+import { siblingPin } from "./custom-pin.mjs";
 
 const args = process.argv.slice(2);
 const out = resolve(args[0]);
@@ -62,9 +67,15 @@ for (const mode of bundle.modes) {
     command.push("--resolution", String(width), String(height), "--supersample", "2", "--out", target);
     for (const [name, value] of Object.entries(custom.knobs)) command.push("--knob", `${name}=${value}`);
     const started = Date.now();
+    const before = siblingPin(sibling);
     const done = spawnSync(cli, command, { cwd: sibling, encoding: "utf8" });
+    const after = siblingPin(sibling);
+    // A commit landing during the render leaves the picture at neither pin for certain.
+    const moved = JSON.stringify(before) !== JSON.stringify(after);
+    if (done.status === 0) writeFileSync(join(out, `${id}.native.json`), JSON.stringify(moved ? { ...after, moved: true, before } : after));
     const seconds = ((Date.now() - started) / 1000).toFixed(1);
-    const said = done.status === 0 ? "ok" : `FAILED ${done.stderr.trim().split("\n").at(-1)}`;
+    const said =
+      done.status !== 0 ? `FAILED ${done.stderr.trim().split("\n").at(-1)}` : moved ? "ok, but the sibling moved during it" : "ok";
     console.log(`${id}  ${palette}  ${JSON.stringify(custom.knobs)}  ${seconds} s  ${said}`);
   }
 }

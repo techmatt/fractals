@@ -22,7 +22,7 @@ const NETS = [
 ];
 
 for (const [name, net] of NETS) {
-  const p = await new Page({ debug: 9506, port: SITE }).start();
+  const p = await new Page({ port: SITE }).start();
   await p.send("Network.enable");
   await p.send("Network.setCacheDisabled", { cacheDisabled: true });
   if (net) await p.send("Network.emulateNetworkConditions", { offline: false, ...net });

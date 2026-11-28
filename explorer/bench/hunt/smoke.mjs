@@ -5,7 +5,7 @@
 //   python -m builder serve --port 8014
 //   PORT=8014 node explorer/bench/hunt/smoke.mjs
 import { Page, say } from "./lib.mjs";
-const p = await new Page({ debug: 9401 }).start();
+const p = await new Page().start();
 say("home:", await p.open(""));
 say("state:", JSON.stringify(await p.state()));
 say("settled:", await p.settled(60));

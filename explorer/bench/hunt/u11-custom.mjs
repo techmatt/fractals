@@ -806,7 +806,7 @@ figure{margin:0}img{width:100%;display:block}figcaption{color:#ddd;font:11px san
   await page.shot(join(OUT, "contact.png"));
 }
 
-const page = await new Page({ width: WIDTH, height: HEIGHT, debug: 9411 }).start();
+const page = await new Page({ width: WIDTH, height: HEIGHT }).start();
 await page.send("Page.addScriptToEvaluateOnNewDocument", { source: BEFORE });
 say(`u11-custom: ${scenarios.join(", ")} at ${WIDTH}x${HEIGHT}, ${WORKERS} workers, into ${OUT}`);
 for (const name of scenarios) {

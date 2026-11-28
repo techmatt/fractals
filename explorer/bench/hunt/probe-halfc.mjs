@@ -10,7 +10,7 @@
 //   python -m builder serve --port 8014
 //   PORT=8014 node explorer/bench/hunt/probe-halfc.mjs
 import { Page, SITE, say } from "./lib.mjs";
-const p = await new Page({ debug: 9501, port: SITE }).start();
+const p = await new Page({ port: SITE }).start();
 const cases = [
   ["both",        "v=3&f=julia&cx=-0.4&cy=0.6&p=twilight_shifted"],
   ["cx only",     "v=3&f=julia&cx=-0.4&p=twilight_shifted"],

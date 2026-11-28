@@ -1,6 +1,6 @@
 // The unbalanced pointer sequence, with the page's own gesture state read back.
 import { Page, SITE, say, sleep } from "./lib.mjs";
-const p = await new Page({ debug: 9498, port: SITE }).start();
+const p = await new Page({ port: SITE }).start();
 const HOME = "v=3&f=mandelbrot&x=-0.5&y=0&w=3&p=twilight_shifted";
 const m = (type, x, y, extra = {}) =>
   p.send("Input.dispatchMouseEvent", { type, x, y, button: "left", clickCount: 1, ...extra });

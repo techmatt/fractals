@@ -10,6 +10,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { parse, encode } from "../permalink.js";
 import { contractOf, exampleQuery, requestOf } from "../style.js";
+import { glue } from "../style-glue.js";
 
 const here = (name) => fileURLToPath(new URL(`../${name}`, import.meta.url));
 
@@ -32,32 +33,21 @@ const context = {
 };
 for (const mode of bundle.modes) {
   if (only && !only.includes(mode.name) && !only.includes(mode.style)) continue;
-  const wasm = (await WebAssembly.instantiate(module, {})).exports;
-  const decoder = new TextDecoder();
-  const text = (pointer) => {
-    pointer >>>= 0;
-    const length = new DataView(wasm.memory.buffer).getUint32(pointer, true);
-    const value = JSON.parse(decoder.decode(new Uint8Array(wasm.memory.buffer, pointer + 4, length).slice()));
-    wasm.dealloc(pointer, length + 4);
-    return value;
-  };
+  const { wasm, text, open, rgba } = glue((await WebAssembly.instantiate(module, {})).exports);
   const view = parse(exampleQuery(mode, mode.shown[0], { palette: "twilight_shifted", encode }), context);
   const request = requestOf({ bundle, mode, custom: view.custom, view, maxiter: view.maxiter, stopsOf: null, width, height, supersample: 2 });
-  const raw = new TextEncoder().encode(JSON.stringify(request));
-  const pointer = wasm.alloc(raw.length) >>> 0;
-  new Uint8Array(wasm.memory.buffer, pointer, raw.length).set(raw);
+  // Taken before the open, so the request's few KB copied in count too: nothing beside a
+  // frame's tens of MB.
   const before = wasm.memory.buffer.byteLength;
-  const opened = text(wasm.open(pointer, raw.length));
+  const opened = open(JSON.stringify(request));
   const t = performance.now();
   if (opened.post === true) {
     // A post stage reads the whole frame and is drawn in one pass, never tiled.
-    const at = wasm.frame(opened.handle);
-    wasm.dealloc(at >>> 0, width * height * 4);
+    rgba(wasm.frame(opened.handle), width * height * 4);
   } else {
     text(wasm.measure(opened.handle, 0, 0, 0));
     const [tw, th] = [Math.min(128, width), Math.min(128, height)];
-    const at = wasm.tile(opened.handle, 0, 0, tw, th);
-    wasm.dealloc(at >>> 0, tw * th * 4);
+    rgba(wasm.tile(opened.handle, 0, 0, tw, th), tw * th * 4);
   }
   wasm.close(opened.handle);
   const after = wasm.memory.buffer.byteLength;

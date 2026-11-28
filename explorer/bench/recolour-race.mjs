@@ -23,7 +23,6 @@
 // a trial whose rest disagrees with its own link is `MISMATCH` and the exit is non-zero. It
 // is no part of `builder check`, because it needs a browser and a quarter of an hour.
 
-import { spawnSync } from "node:child_process";
 
 import { Page, say, sleep } from "./hunt/lib.mjs";
 import { record } from "./output.mjs";
@@ -424,14 +423,11 @@ async function trial(page, scenario, at, offset, actions) {
 const DEBUG = Number(process.env.DEBUG_PORT ?? 0);
 
 /** A fresh browser. On Windows, killing `chrome.exe` leaves its children holding the
- *  debugging port, so the whole tree goes. */
+ *  debugging port, so `stop` takes the whole tree (`cdp.mjs`'s `killTree`). */
 async function fresh() {
   return new Page({ width: 1200, height: 820, debug: DEBUG }).start();
 }
 async function finish(page) {
-  if (process.platform === "win32" && page.proc?.pid) {
-    spawnSync("taskkill", ["/T", "/F", "/PID", String(page.proc.pid)], { stdio: "ignore" });
-  }
   await page.stop();
 }
 

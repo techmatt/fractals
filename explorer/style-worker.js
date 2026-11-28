@@ -8,51 +8,22 @@
 // drops what a cancelled pass finishes; a call already running cannot be interrupted, so
 // a pass that must stop at once terminates the worker instead (`StylePool.cancel`).
 //
-// No imports: the glue is the sibling's `style-wasm.mjs`, transcribed to the few lines a
-// worker needs, as `worker.js` keeps itself one file.
+// The calling convention is `style-glue.js`'s, shared with the Node benches; this is a
+// module worker (`style.js` spawns it `type: "module"`), so it imports it.
 
-let wasm = null;
+import { glue } from "./style-glue.js";
+
+let calls = null;
 let session = 0;
-const encoder = new TextEncoder();
-const decoder = new TextDecoder();
-
-/** A `[u32 length][text]` answer as it is, read and freed: `last_error` is a sentence. */
-function plain(pointer) {
-  pointer >>>= 0;
-  const length = new DataView(wasm.memory.buffer).getUint32(pointer, true);
-  const body = new Uint8Array(wasm.memory.buffer, pointer + 4, length);
-  const value = decoder.decode(body.slice());
-  wasm.dealloc(pointer, length + 4);
-  return value;
-}
-
-/** A `[u32 length][JSON]` answer, read and freed. */
-function text(pointer) {
-  return JSON.parse(plain(pointer));
-}
-
-/** Bare RGBA, copied out and freed; a null pointer is the module's refusal. */
-function rgba(pointer, length) {
-  pointer >>>= 0;
-  if (pointer === 0) throw new Error(plain(wasm.last_error()));
-  const out = wasm.memory.buffer.slice(pointer, pointer + length);
-  wasm.dealloc(pointer, length);
-  return out;
-}
 
 function close() {
-  if (session) wasm.close(session);
+  if (session) calls.wasm.close(session);
   session = 0;
 }
 
 function open(request) {
   close();
-  const raw = encoder.encode(request);
-  const pointer = wasm.alloc(raw.length) >>> 0;
-  new Uint8Array(wasm.memory.buffer, pointer, raw.length).set(raw);
-  const answer = text(wasm.open(pointer, raw.length));
-  wasm.dealloc(pointer, raw.length);
-  if (!answer.ok) throw new Error(answer.why);
+  const answer = calls.open(request);
   session = answer.handle;
   return answer;
 }
@@ -60,11 +31,12 @@ function open(request) {
 self.onmessage = (event) => {
   const message = event.data;
   if (message.kind === "start") {
-    wasm = new WebAssembly.Instance(message.module, {}).exports;
+    calls = glue(new WebAssembly.Instance(message.module, {}).exports);
     self.postMessage({ kind: "ready" });
     return;
   }
   const { job } = message;
+  const { wasm, text, send, rgba, exported } = calls;
   const started = performance.now();
   try {
     if (message.kind === "open") {
@@ -78,29 +50,17 @@ self.onmessage = (event) => {
     } else if (message.kind === "export") {
       // The session's measures as bytes another worker's session of the same picture
       // takes (`import`), so one worker measures and the pool tiles.
-      const pointer = wasm.export_measure(session) >>> 0;
-      if (pointer === 0) throw new Error(plain(wasm.last_error()));
-      const length = new DataView(wasm.memory.buffer).getUint32(pointer, true);
-      const bytes = wasm.memory.buffer.slice(pointer + 4, pointer + 4 + length);
-      wasm.dealloc(pointer, length + 4);
+      const bytes = exported(session);
       self.postMessage({ kind: "exported", job, bytes, elapsed: performance.now() - started }, [bytes]);
     } else if (message.kind === "import") {
-      const raw = new Uint8Array(message.bytes);
-      const pointer = wasm.alloc(raw.length) >>> 0;
-      new Uint8Array(wasm.memory.buffer, pointer, raw.length).set(raw);
-      const report = text(wasm.import_measure(session, pointer, raw.length));
-      wasm.dealloc(pointer, raw.length);
+      const report = send("import_measure", session, message.bytes);
       if (!report.ok) throw new Error(report.why);
       self.postMessage({ kind: "measured", job, report, elapsed: performance.now() - started });
     } else if (message.kind === "recolour") {
       // The session re-measured under another request at the same place and size, from
       // the frame its last `measure` kept: no orbit iterated. Refused, the session is as
       // it was, and the pass measures afresh.
-      const raw = encoder.encode(message.request);
-      const pointer = wasm.alloc(raw.length) >>> 0;
-      new Uint8Array(wasm.memory.buffer, pointer, raw.length).set(raw);
-      const report = text(wasm.recolour(session, pointer, raw.length));
-      wasm.dealloc(pointer, raw.length);
+      const report = send("recolour", session, message.request);
       self.postMessage({ kind: "recoloured", job, report, elapsed: performance.now() - started });
     } else if (message.kind === "tile") {
       const { x, y, width, height } = message;

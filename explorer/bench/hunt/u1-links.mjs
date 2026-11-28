@@ -13,7 +13,7 @@ import { FAMILIES, MODES } from "../../permalink.js";
 
 const shard = Number(process.argv[2] ?? 0);
 const of = Number(process.argv[3] ?? 1);
-const debug = Number(process.argv[4] ?? 9410);
+const debug = Number(process.argv[4] ?? 0);
 
 const SHALLOW = "v=3&f=mandelbrot&x=-0.5&y=0&w=3&p=twilight_shifted";
 const DEEP =

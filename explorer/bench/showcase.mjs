@@ -1,7 +1,7 @@
 // The showcase video: a scripted tour of the explorer, captured from the real UI and
 // assembled into a 30 fps MP4 *(showcase_video_build_ckpt159)*.
 //
-//   node explorer/bench/showcase.mjs [out-dir] [port]
+//   node explorer/bench/showcase.mjs [out-dir] [debugging port]
 //
 // `python -m builder serve` must be up on 8000. Output lands in `scratch/showcase/` unless
 // another directory is named: `frames/` (every captured frame), `concat.txt`, `beats.json`
@@ -27,7 +27,8 @@ import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { open, sleep } from "./cdp.mjs";
 
-const [, , outArg = "scratch/showcase", port = "9470"] = process.argv;
+// Port 0, the default, lets Chrome pick its debugging port (`cdp.mjs`'s `open`).
+const [, , outArg = "scratch/showcase", port = "0"] = process.argv;
 const OUT = resolve(outArg);
 const FRAMES = join(OUT, "frames");
 const ORIGIN = "http://localhost:8000";

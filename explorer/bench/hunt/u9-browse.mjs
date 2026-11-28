@@ -17,7 +17,7 @@
 import { record } from "../output.mjs";
 import { Page, SITE, say, sleep } from "./lib.mjs";
 
-const debug = Number(process.argv[2] ?? 9490);
+const debug = Number(process.argv[2] ?? 0);
 const port = Number(process.argv[3] ?? SITE);
 
 const page = await new Page({ debug, port }).start();

@@ -14,7 +14,7 @@ const FRAMES = [
   ["tangle 1e-22", "dv=2&x=-0.745017728290198619298817365858&y=0.149934432756897045833502403382&w=1e-22&n=93600&p=twilight_shifted&panel=deep", 6],
 ];
 
-const p = await new Page({ debug: 9503, port: SITE }).start();
+const p = await new Page({ port: SITE }).start();
 for (const [name, query, want] of FRAMES) {
   const answered = await p.open(`?${query}`, { settle: 1500 });
   await p.settled(400);

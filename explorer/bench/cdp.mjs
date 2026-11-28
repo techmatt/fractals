@@ -10,10 +10,39 @@
 // Deliberately small: launch, send, evaluate, screenshot, close. Everything that knows
 // what the explorer is lives in `page.mjs`.
 
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+
+/**
+ * End a Chrome and everything it started, synchronously, so an `exit` handler may call it.
+ * On Windows killing `chrome.exe` alone leaves its children running, one of them holding
+ * the debugging port and the profile (`recolour-race.mjs` found it), so the whole tree goes.
+ */
+export function killTree(child) {
+  if (!child || child.exitCode !== null || child.signalCode !== null) return;
+  if (process.platform === "win32" && child.pid) {
+    spawnSync("taskkill", ["/T", "/F", "/PID", String(child.pid)], { stdio: "ignore" });
+  } else {
+    child.kill();
+  }
+}
+
+/** A Chrome ended when this process ends, Ctrl+C and a kill included: Node runs no `exit`
+ *  handler on a signal it has no listener for, so the first call turns each into an exit. */
+export function endWithProcess(child) {
+  if (!signalsHeld) {
+    signalsHeld = true;
+    for (const [signal, code] of [["SIGINT", 130], ["SIGTERM", 143], ["SIGHUP", 129]]) {
+      process.once(signal, () => process.exit(code));
+    }
+  }
+  const kill = () => killTree(child);
+  process.once("exit", kill);
+  return kill;
+}
+let signalsHeld = false;
 
 /** Where Chrome is on this machine, unless `CHROME` says otherwise. */
 const CHROME = process.env.CHROME ?? "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
@@ -60,10 +89,10 @@ export async function open({ port = 0, width = 1600, height = 1000, headless = t
   ];
   if (headless) args.unshift("--headless=new");
   const chrome = spawn(CHROME, args, { stdio: "ignore" });
-  // A harness that dies on an error without reaching `close` still takes its Chrome with
-  // it, so the next run does not find a stray one (015 left one holding its port).
-  const kill = () => chrome.kill();
-  process.once("exit", kill);
+  // A harness that dies on an error, or is stopped, without reaching `close` still takes
+  // its Chrome with it, so the next run does not find a stray one (015 left one holding
+  // its port).
+  const kill = endWithProcess(chrome);
 
   let target = null;
   for (let tries = 0; tries < 80 && target === null; tries++) {

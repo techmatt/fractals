@@ -351,11 +351,12 @@ async function browserClose(port) {
   }
 }
 
-const base = 9500 + Math.floor(Math.random() * 380);
+// Chrome picks each browser's debugging port, a fresh one on every reopen (`cdp.mjs`'s
+// `open`); `b.page.port` is the one it chose.
 const browsers = {
-  cpu: { port: base, query: "kernel=cpu&demo=1" },
-  gpu: { port: base + 7, query: FORCED ? "kernel=gpu&demo=1" : "demo=1" },
-  ...(WITH_FORCED ? { forced: { port: base + 14, query: "kernel=gpu&demo=1" } } : {}),
+  cpu: { query: "kernel=cpu&demo=1" },
+  gpu: { query: FORCED ? "kernel=gpu&demo=1" : "demo=1" },
+  ...(WITH_FORCED ? { forced: { query: "kernel=gpu&demo=1" } } : {}),
 };
 const frames = (LADDERED ? Object.entries(LADDER).map(([name, link]) => ({ name, link, source: "ladder" })) : sample({ seed: SEED }))
   .filter((f) => NAMES === null || NAMES.has(f.name))
@@ -366,7 +367,7 @@ const save = () => record(OUT, out);
 /** Open (or reopen) one kernel's browser on the primer, and wait for it to settle. */
 async function start(kernel) {
   const b = browsers[kernel];
-  b.page = await open({ port: b.port, width: WIDTH, height: HEIGHT });
+  b.page = await open({ width: WIDTH, height: HEIGHT });
   await b.page.send("Page.addScriptToEvaluateOnNewDocument", { source: INSTRUMENT });
   if (QUARTER_FACTOR !== null)
     await b.page.send("Page.addScriptToEvaluateOnNewDocument", {
@@ -409,9 +410,8 @@ async function warmed(page, within) {
 
 async function reopen(kernel) {
   const b = browsers[kernel];
-  await browserClose(b.port);
+  await browserClose(b.page.port);
   await b.page.close();
-  b.port += 13;
   await start(kernel);
 }
 
@@ -512,7 +512,7 @@ try {
   save();
   for (const b of Object.values(browsers)) {
     if (!b.page) continue;
-    await browserClose(b.port);
+    await browserClose(b.page.port);
     await b.page.close();
   }
 }

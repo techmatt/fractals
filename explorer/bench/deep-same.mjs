@@ -102,10 +102,9 @@ async function land(page, link) {
   return rest(page);
 }
 
-const debug = 9500 + Math.floor(Math.random() * 380);
 const pages = {
-  a: await open({ port: debug, width: 1920, height: 1055 }),
-  b: await open({ port: debug + 9, width: 1920, height: 1055 }),
+  a: await open({ width: 1920, height: 1055 }),
+  b: await open({ width: 1920, height: 1055 }),
 };
 for (const page of Object.values(pages)) {
   if (KERNEL === "ticked") await page.send("Page.addScriptToEvaluateOnNewDocument", { source: TICKED });

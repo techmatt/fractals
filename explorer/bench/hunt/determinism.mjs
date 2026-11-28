@@ -1,5 +1,5 @@
 import { Page, say } from "./lib.mjs";
-const p = await new Page({ debug: 9402 }).start();
+const p = await new Page().start();
 const L = "v=3&f=multibrot4&x=0.3190049359670787&y=0.7493803355819899&w=0.00000030536169435018664&p=pink&mirror=1";
 const t0 = Date.now();
 for (let i = 0; i < 3; i++) {

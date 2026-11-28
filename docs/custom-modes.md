@@ -62,8 +62,11 @@ the page); each half is its own item.
 
    The bare command moves the pin when any module's source moved (*Problems*, 1) and
    rebuilds `engine.wasm` (a report names its bytes moving); `--style` writes the bundle
-   with the sibling's `style bundle`. Re-read the sibling's `HEAD` before committing: a
-   `data/styles/` commit mid-item moves the target (re-pin, diff `custom-modes.json`).
+   with the sibling's `style bundle`. A prompt naming the commit pins there, and a later
+   sibling commit is the next rebake's (030): one moving a source tree mid-run turns the
+   natives drawn after it into `PIN` misses (step 9), reported, not chased. Naming none,
+   re-read the sibling's `HEAD` before committing: a `data/styles/` commit mid-item moves
+   the target (re-pin, diff `custom-modes.json`).
 8. **The page picks the mode up by itself.** The select, knobs, matched map and Example
    buttons are all read from `custom-modes.json`; nothing in `custom.js` names a mode.
    `node explorer/bench/custom-counts.mjs` prints every number `style.test.mjs` pins that a
@@ -85,7 +88,8 @@ the page); each half is its own item.
    threads).
    **Draw both sides at one pin**: the natives come from the sibling's `HEAD` as they run,
    the Node and page sides from the committed bundle, so a sibling commit mid-run is a
-   miss: re-pin and redraw that mode on both sides, its `<style>__*` files deleted first
+   `PIN` miss (each row carries the bundle's pin, each native a `.native.json` of the trees
+   it was drawn at): re-pin and redraw that mode on both sides, its `<style>__*` files deleted first
    (the natives and browser benches skip an id drawn). Runs side by side are safe: each
    Chrome picks its own debugging port (`cdp.mjs`'s `open`).
 

@@ -16,7 +16,8 @@
 // does (a refusal measures afresh, and the row says `recoloured: false`). `--stack keep`
 // swaps in the stack the keep was drawn with (the bundle's `shown[].stack`), which is what
 // the byte comparison against the native picture needs; `--stack mode` keeps the custom state the example opens with, the published look.
-// Writes `<id>.rgba` and one `results.jsonl` line per example. One thread a process; shard
+// Writes `<id>.rgba` and one `results.jsonl` line per example, each stamped with the pin
+// the committed bundle was built at (`custom-pin.mjs`). One thread a process; shard
 // across processes for speed.
 
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -25,6 +26,8 @@ import { fileURLToPath } from "node:url";
 
 import { parse, encode } from "../permalink.js";
 import { contractOf, exampleCustom, exampleQuery, offeredExamples, palettesOf, requestOf, tilesOf, SUPERSAMPLE } from "../style.js";
+import { glue } from "../style-glue.js";
+import { committedPin } from "./custom-pin.mjs";
 
 const here = (name) => fileURLToPath(new URL(`../${name}`, import.meta.url));
 const args = process.argv.slice(2);
@@ -48,45 +51,14 @@ if (entry !== null && which !== "mode") throw new Error("--palette draws the pub
 mkdirSync(out, { recursive: true });
 
 const bundle = JSON.parse(readFileSync(here("custom-modes.json"), "utf8"));
+// The pin the bundle and module were built at, read once with them: a re-pin mid-run leaves
+// this process drawing the old bundle, and every row says which (`custom-compare.py` holds
+// it to the native's).
+const pin = committedPin();
 // Two instances, as two of the pool's workers: the keeper measures (or recolours) and
 // shares its measure; the helper takes it and draws every other tile.
 const compiled = await WebAssembly.compile(readFileSync(here("style.wasm")));
-const encoder = new TextEncoder();
-const decoder = new TextDecoder();
-function instance() {
-  const wasm = new WebAssembly.Instance(compiled, {}).exports;
-  // `last_error` is a plain sentence; every other answer is JSON.
-  const plain = (pointer) => {
-    pointer >>>= 0;
-    const length = new DataView(wasm.memory.buffer).getUint32(pointer, true);
-    const value = decoder.decode(new Uint8Array(wasm.memory.buffer, pointer + 4, length).slice());
-    wasm.dealloc(pointer, length + 4);
-    return value;
-  };
-  const text = (pointer) => JSON.parse(plain(pointer));
-  /** `name(handle, ptr, len)` over `raw` copied in, its JSON answer out. */
-  const send = (name, handle, raw) => {
-    const pointer = wasm.alloc(raw.length) >>> 0;
-    new Uint8Array(wasm.memory.buffer, pointer, raw.length).set(raw);
-    const answer = handle === null ? text(wasm[name](pointer, raw.length)) : text(wasm[name](handle, pointer, raw.length));
-    wasm.dealloc(pointer, raw.length);
-    return answer;
-  };
-  const open = (request) => {
-    const opened = send("open", null, encoder.encode(JSON.stringify(request)));
-    if (!opened.ok) throw new Error(opened.why);
-    return opened;
-  };
-  const exported = (handle) => {
-    const pointer = wasm.export_measure(handle) >>> 0;
-    if (pointer === 0) throw new Error(plain(wasm.last_error()));
-    const length = new DataView(wasm.memory.buffer).getUint32(pointer, true);
-    const bytes = new Uint8Array(wasm.memory.buffer.slice(pointer + 4, pointer + 4 + length));
-    wasm.dealloc(pointer, length + 4);
-    return bytes;
-  };
-  return { wasm, plain, text, send, open, exported };
-}
+const instance = () => glue(new WebAssembly.Instance(compiled, {}).exports);
 const keeper = instance();
 const helper = instance();
 
@@ -116,7 +88,7 @@ for (const mode of bundle.modes) {
     if (only && !only.includes(mode.name) && !only.includes(mode.style) && !only.includes(keepId)) continue;
     if (entry !== null && !palettesOf(mode).some((each) => each.colormap === entry)) continue;
     if (index++ % shards !== shard) continue;
-    const row = { id, mode: mode.name, keep: shown.keep, stack: which };
+    const row = { id, mode: mode.name, keep: shown.keep, stack: which, pin };
     try {
       const query = exampleQuery(mode, shown, { palette: "twilight_shifted", encode });
       const view = parse(query, context);
@@ -137,19 +109,14 @@ for (const mode of bundle.modes) {
         height,
         supersample: SUPERSAMPLE,
       };
-      const request = requestOf(made);
+      const request = JSON.stringify(requestOf(made));
       // With `--palette`, the page's swatch press: the example as it opens is measured, and
       // the entry is a recolour of that frame (measured afresh where the module refuses).
-      const opensOn = entry === null ? null : requestOf({ ...made, custom: which === "keep" ? { ...view.custom, knobs: {}, autotone: true } : view.custom });
+      const opensOn = entry === null ? null : JSON.stringify(requestOf({ ...made, custom: which === "keep" ? { ...view.custom, knobs: {}, autotone: true } : view.custom }));
       const opened = keeper.open(opensOn ?? request);
       let started = performance.now();
       let picture = new Uint8Array(width * height * 4);
-      const pixels = (side, at, length) => {
-        if (at === 0) throw new Error(side.plain(side.wasm.last_error()));
-        const out = new Uint8Array(side.wasm.memory.buffer.slice(at, at + length));
-        side.wasm.dealloc(at, length);
-        return out;
-      };
+      const pixels = (side, at, length) => new Uint8Array(side.rgba(at, length));
       let helped = null;
       if (opened.post === true) {
         // A post stage reads the whole frame: one pass, as the page draws it (`StylePool`).
@@ -157,13 +124,13 @@ for (const mode of bundle.modes) {
           keeper.wasm.close(opened.handle);
           Object.assign(opened, keeper.open(request));
         }
-        picture = pixels(keeper, keeper.wasm.frame(opened.handle) >>> 0, width * height * 4);
+        picture = pixels(keeper, keeper.wasm.frame(opened.handle), width * height * 4);
         row.whole = (performance.now() - started) / 1000;
       } else {
         const measured = keeper.text(keeper.wasm.measure(opened.handle, 0, 0, 0));
         if (!measured.ok) throw new Error(measured.why);
         if (opensOn !== null) {
-          const recoloured = keeper.send("recolour", opened.handle, encoder.encode(JSON.stringify(request)));
+          const recoloured = keeper.send("recolour", opened.handle, request);
           row.recoloured = recoloured.ok;
           if (!recoloured.ok) {
             row.refused = recoloured.why;
@@ -181,7 +148,7 @@ for (const mode of bundle.modes) {
         started = performance.now();
         for (const [n, tile] of tilesOf(width, height).entries()) {
           const [side, handle] = n % 2 === 0 ? [keeper, opened.handle] : [helper, helped.handle];
-          const at = side.wasm.tile(handle, tile.x, tile.y, tile.width, tile.height) >>> 0;
+          const at = side.wasm.tile(handle, tile.x, tile.y, tile.width, tile.height);
           const rgba = pixels(side, at, tile.width * tile.height * 4);
           for (let r = 0; r < tile.height; r++) {
             picture.set(rgba.subarray(r * tile.width * 4, (r + 1) * tile.width * 4), ((tile.y + r) * width + tile.x) * 4);

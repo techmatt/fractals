@@ -14,7 +14,7 @@ import { fileURLToPath } from "node:url";
 import { Page, SITE, say, sleep } from "./lib.mjs";
 import { linkIn } from "../../stamp.js";
 
-const debug = Number(process.argv[2] ?? 9440);
+const debug = Number(process.argv[2] ?? 0);
 const DOWNLOADS = fileURLToPath(new URL("../../../artifacts/hunt/downloads/", import.meta.url));
 rmSync(DOWNLOADS, { recursive: true, force: true });
 mkdirSync(DOWNLOADS, { recursive: true });

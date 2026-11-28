@@ -12,7 +12,7 @@ import { record } from "../output.mjs";
 import { Page, SITE, say, sleep } from "./lib.mjs";
 import { FAMILIES, MODES } from "../../permalink.js";
 
-const debug = Number(process.argv[2] ?? 9460);
+const debug = Number(process.argv[2] ?? 0);
 const page = await new Page({ debug, port: SITE }).start();
 const findings = [];
 const rows = [];

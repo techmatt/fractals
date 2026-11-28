@@ -25,7 +25,7 @@ const LOADS = [
   ["gallery", "v=3&f=multibrot4&x=0.3190049359670787&y=0.7493803355819899&w=0.00000030536169435018664&p=pink&mirror=1&panel=gallery"],
 ];
 
-const p = await new Page({ debug: 9502, port: SITE }).start();
+const p = await new Page({ port: SITE }).start();
 let failures = 0;
 const workerSeries = [];
 const bootMs = [];

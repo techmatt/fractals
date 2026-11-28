@@ -9,6 +9,12 @@
 wasm-parity`, in its `artifacts/style-wasm/wasm-parity/`). The tolerance is the one item 026 set: on
 Windows, identical bytes; elsewhere at most 2 steps on 0.5% of pixels, which nobody has
 measured. Prints one line per example and exits 1 on any that misses.
+
+A row stamped with its bundle's pin (`custom-pin.mjs`) is refused, as a `PIN` miss, when
+the native beside it was drawn at other source trees (its `<id>.native.json`), from a dirty
+sibling tree, or across a sibling commit: both sides at one pin, or the bytes say nothing.
+A row with no pin, or a native with no record of its own (`wasm-parity`'s), is compared
+and counted as unchecked.
 """
 
 from __future__ import annotations
@@ -35,18 +41,36 @@ def compare(native: bytes, rgb: bytes) -> tuple[int, int]:
     return differ, worst
 
 
+def refusal(pin: dict | None, record: Path) -> str | None:
+    """Why a row drawn at `pin` may not be held to the native whose pin `record` holds, or
+    None; a row or native with no pin to read is the caller's to count."""
+    native = json.loads(record.read_text())
+    if native.get("dirty"):
+        return "native drawn from uncommitted sibling sources"
+    if native.get("moved"):
+        return "the sibling moved while the native was drawn"
+    ours, theirs = pin["trees"], native["trees"]
+    differ = sorted(tree for tree in set(ours) | set(theirs) if ours.get(tree) != theirs.get(tree))
+    if differ:
+        return (
+            f"bundle pinned at {str(pin['commit'])[:8]}, native at {native['commit'][:8]}: "
+            f"{', '.join(differ)} differ"
+        )
+    return None
+
+
 def main(argv: list[str]) -> int:
     ours, theirs = Path(argv[0]), Path(argv[1])
     png = "--png" in argv
     record = ours / ("browser.jsonl" if png else "results.jsonl")
-    missed = refused = 0
+    missed = refused = unchecked = 0
+    last = {}
     if png and not record.exists():
         ids = sorted(path.stem for path in ours.glob("*__*.png"))
     else:
         # Both benches append, so a rerun into one directory repeats an id: its last row is
         # the one that counts. A refused row is a miss, and so, with `--png`, is a download
         # that never landed; a button the page rightly does not offer is skipped.
-        last = {}
         for line in record.read_text().splitlines():
             if line.strip():
                 row = json.loads(line)
@@ -62,6 +86,13 @@ def main(argv: list[str]) -> int:
         # older bundle, an Example no reference was drawn for, or a keep no longer offered.
         if not (theirs / f"{ident}.native.png").exists():
             print(f"{ident:<24} NO NATIVE  MISS")
+            missed += 1
+            continue
+        pin, record = last.get(ident, {}).get("pin"), theirs / f"{ident}.native.json"
+        if pin is None or not record.exists():
+            unchecked += 1
+        elif (why := refusal(pin, record)) is not None:
+            print(f"{ident:<24} PIN {why}  MISS")
             missed += 1
             continue
         with Image.open(theirs / f"{ident}.native.png") as picture:
@@ -90,6 +121,8 @@ def main(argv: list[str]) -> int:
         print(f"{ident:<24} {verdict}{'' if within else '  MISS'}")
     total = len(ids) + refused
     print(f"{total - missed} of {total} within item 026's tolerance")
+    if unchecked:
+        print(f"{unchecked} not held to a pin (no pin on the row, or no record beside the native)")
     return 1 if missed else 0
 
 

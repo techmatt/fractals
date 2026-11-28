@@ -18,13 +18,15 @@
 // whole path a reader's download takes, pool, tiles and encoder included. Each file lands
 // as `<style>__<n>.png`, the numbering `style wasm-parity` uses next door. Also writes a
 // screenshot of the page with the first example drawn (`page.png`) and `browser.jsonl`, a
-// line per example with the seconds the download took and any console error.
+// line per example with the seconds the download took, any console error, and the served
+// bundle's pin (`custom-pin.mjs`).
 
 import { mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync, appendFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { open, sleep } from "./cdp.mjs";
+import { pinOf } from "./custom-pin.mjs";
 import { encode } from "../permalink.js";
 import { TIERS, offeredExamples, tierOf } from "../style.js";
 
@@ -46,6 +48,10 @@ const landing = join(out, "landing");
 mkdirSync(landing, { recursive: true });
 
 const bundle = JSON.parse(readFileSync(fileURLToPath(new URL("../custom-modes.json", import.meta.url)), "utf8"));
+// The pin of the bundle the page is served, stamped on every row as `custom-parity.mjs`
+// stamps its own, so `custom-compare.py` holds it to the native's.
+const served = async (name) => (await fetch(`${base}/explorer/${name}`)).json();
+const pin = pinOf(await served("engine.manifest.json"), await served("style.manifest.json"));
 // `--port` names Chrome's debugging port; by default Chrome picks a free one (`cdp.mjs`'s
 // `open`), so runs side by side never drive each other's page.
 const browser = await open({ port: Number(option("--port", "0")), width: 1400, height: 900 });
@@ -136,7 +142,7 @@ for (const mode of bundle.modes) {
     const id = `${mode.style}__${index}`;
     if (!whole && !keepsNamed.includes(id)) continue;
     if (done.has(id) && screenshot) continue;
-    const row = { id, mode: mode.name };
+    const row = { id, mode: mode.name, pin };
     errors.length = 0;
     // A keep whose button is not offered (it would draw another button's picture) is skipped.
     await waitIdle();

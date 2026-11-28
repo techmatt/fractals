@@ -25,7 +25,6 @@
 // another) and the exit is non-zero. It is no part of `builder check`: it needs a browser and
 // about ten minutes, most of them the Walk and the Deep tab coming to rest.
 
-import { spawnSync } from "node:child_process";
 
 import { CONSTANTS as ANCHORS } from "../catalog.js";
 import { FAMILIES, MODES } from "../permalink.js";
@@ -438,10 +437,8 @@ const CHECKER = DEBUG === 0 ? 0 : DEBUG + 1;
 async function fresh(debug) {
   return new Page({ width: 1400, height: 900, debug }).start();
 }
+/** `stop` takes Chrome's whole tree with it (`cdp.mjs`'s `killTree`). */
 async function finish(page) {
-  if (process.platform === "win32" && page.proc?.pid) {
-    spawnSync("taskkill", ["/T", "/F", "/PID", String(page.proc.pid)], { stdio: "ignore" });
-  }
   await page.stop().catch(() => {});
 }
 

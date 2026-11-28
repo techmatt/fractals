@@ -37,7 +37,7 @@ viewer on the right; one URL, and old links still open the same picture.
   `deep-gpu-wgsl.js`, `deep-gpu-bla.js`, `deep-gpu-selftest/`, `deep-gallery.js`,
   `random-dives.js`, `dives.js`, `dive-results.js`, and their registers and tile folders.
 - Atlas: `dive-plates/` (`python -m builder atlas --dive-plates`); the frame is `../atlas/`.
-- Custom modes: `custom.js`, `style.js`, `style-worker.js`.
+- Custom modes: `custom.js`, `style.js`, `style-worker.js`, `style-glue.js`.
 - Records, edited on purpose: `palettes.jsonl`, `modes.jsonl`, `palette-names.json`,
   `popular.json`.
 - Generated, never hand-edited: `palettes.js`, `palettes.bin`, `catalog.js`, `links.jsonl`,

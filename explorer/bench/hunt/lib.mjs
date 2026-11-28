@@ -70,6 +70,8 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
+import { endWithProcess } from "../cdp.mjs";
+
 export const CHROME =
   process.env.CHROME ?? "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
 export const EDGE =
@@ -130,6 +132,9 @@ export class Page {
       "--disable-features=Translate,MediaRouter",
       "about:blank",
     ]);
+    // Ended with this process, a crash or Ctrl+C included, and as a tree (`../cdp.mjs`'s
+    // `killTree`): a stray Chrome held its port and profile into the next unit's run.
+    this.kill = endWithProcess(this.proc);
     let target;
     for (let i = 0; i < 100 && !target; i++) {
       await sleep(200);
@@ -145,7 +150,10 @@ export class Page {
         target = list.find((t) => t.type === "page");
       } catch {}
     }
-    if (!target) throw new Error(`no CDP target on ${this.debug}`);
+    if (!target) {
+      this.kill();
+      throw new Error(`no CDP target on ${this.debug}`);
+    }
     this.ws = new WebSocket(target.webSocketDebuggerUrl);
     await new Promise((r) => this.ws.addEventListener("open", r));
     this.ws.addEventListener("message", (e) => this.#heard(JSON.parse(e.data)));
@@ -372,9 +380,10 @@ export class Page {
     try {
       this.ws?.close();
     } catch {}
-    try {
-      this.proc?.kill();
-    } catch {}
+    if (this.kill) {
+      process.off("exit", this.kill);
+      this.kill();
+    }
     await sleep(200);
     // The profile is a temp directory per page and a unit makes several. `bench/cdp.mjs`
     // has always swept its own; this one did not, and a hunt left dozens behind.
