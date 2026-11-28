@@ -79,8 +79,8 @@
   "schema": 1,
   "trees": {
     "data/palettes": "c7f524518b647f337ea820ed437fc66ae6a6e90b",
-    "data/styles": "6ae3e15ae836d68fa39e323b2f778aa9109163ed",
+    "data/styles": "ed5050035d782904070def090526c1dda332536c",
     "engine": "cfde828df7cd06e541f158be9704edbe83fceecf",
-    "style-wasm": "c67229b80f22d521009c9a0e6f03ea6272782cb8"
+    "style-wasm": "4d5629590300e08dcc2280c9c26b99b883e05c1b"
   }
 }
