@@ -38,7 +38,7 @@ when the harness exits, a crash or Ctrl+C included (`cdp.mjs`'s `killTree`, `end
 - `custom-changed.mjs` — the Examples a rebake owes a redraw against the bundle before it,
   as an `--only` list, and those that keep their last reading; node; prints, writes nothing.
   `--requests` holds each Example's module request instead of its mode's record, so knob text
-  or a level owes nothing (036: 12 of 291 owed by request, all identical).
+  or a level owes nothing (036: 12 of 291 owed by request, all identical; 038: 0 of 286, a range edit only).
 - `custom-memory.mjs` — wasm memory a worker grows to per custom mode; node; prints. It and
   custom-parity call the module through `../style-glue.js`, the worker's own glue.
 - `custom-parity.mjs` — each mode's examples drawn through the page's request path; node;

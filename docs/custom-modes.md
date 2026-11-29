@@ -74,14 +74,17 @@ the page); each half is its own item.
    a test title too), the keeps not offered, the keeps no setting reaches (`UNREACHED`),
    and brass-foam's palette set. Edit those, then run the test. `explorer/README.md`'s
    *Custom modes* names the counts once.
-9. **Hold every Example to its button's native picture**, at 640x400 2×2.
+9. **Hold the Examples owed to their buttons' native pictures**, at 640x400 2×2.
    `custom-natives.mjs` draws each offered button with the sibling's `style render` at its
    place, palette and knobs (the published look, *Problems*, 2); the deep showcase seats
    are the slow end, and Node's side slower still (shard it). Out directories and flags:
-   `explorer/bench/README.md`. **Redraw only what moved**: `custom-changed.mjs` against the
-   bundle before the rebake lists the Examples owed (`--only`) and those keeping the last
-   reading, valid while the sibling's `engine/` and `style-wasm/` hold still between pins;
-   the whole set takes hours.
+   `explorer/bench/README.md`. **A rebake owes what moved plus a small sample** (Matt,
+   2026-11-29): `custom-changed.mjs --requests` against the bundle before the rebake lists
+   the Examples whose module request moved (`--only`), valid while the sibling's `engine/`
+   and `style-wasm/` hold still between pins; draw those, plus a few Examples of the modes
+   whose record moved and one or two others (a post-stage mode among them). The same script
+   without `--requests` names the modes whose record moved (it only prints); drawing its
+   whole list is an optional follow-up, and the whole set takes hours.
    **Draw both sides at one pin**: the natives come from the sibling's `HEAD` as they run,
    the Node and page sides from the committed bundle, so a sibling commit mid-run is a
    `PIN` miss (each row carries the bundle's pin, each native a `.native.json` of the trees

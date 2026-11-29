@@ -36,6 +36,10 @@ conventions; this file holds what was ruled. A ruling changes by an edit here.
   by the catalog's rank. Levels and ranks are Matt's (the sibling's level picker).
 - **Every mode shows whatever knobs an artist would plausibly want** (Matt, 2026-11-28),
   three to five each since wallpapers 129.
+- **A rebake's parity is the Examples whose request moved, plus a small sample** (Matt,
+  2026-11-29): `custom-changed.mjs --requests` names the owed; drawing the record's list is
+  an optional follow-up (`docs/custom-modes.md` step 9). The menu stays the three level
+  entries above.
 - **dew_bloom_log and chrome_whorl_log are merged into dew_bloom and chrome_whorl**
   (Matt, 2026-11-28): their old site names, `dew-bloom-log` and `chrome-whorl-log`,
   open the merged mode wherever a saved link or URL names them.

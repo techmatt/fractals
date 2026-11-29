@@ -48202,8 +48202,8 @@
      "what": "turns the three lines the rays are drawn from, reweaving the mesh they cross in",
      "default": 0.0,
      "range": [
-      -60.0,
-      60.0
+      -30.0,
+      30.0
      ],
      "set": [
       {

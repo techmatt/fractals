@@ -59,7 +59,7 @@
       "nautilus-fins"
     ],
     "schema": 1,
-    "sha256": "5ea02fe953a90d020d267753ae0b0398f231d72c83f4811ad94d53b8fe237c56"
+    "sha256": "bb1de7192bc250fd9b182735c5910bf193558b173688d076925c3a8db0a0a6cd"
   },
   "crate": "explorer/style-wasm",
   "dependencies": [
@@ -77,7 +77,7 @@
   "schema": 1,
   "trees": {
     "data/palettes": "c7f524518b647f337ea820ed437fc66ae6a6e90b",
-    "data/styles": "bd7a92d305d72652748c90360627581fbe08b7fd",
+    "data/styles": "e62023a72227695aa828b201ce4bbc0a5f6711e7",
     "engine": "cfde828df7cd06e541f158be9704edbe83fceecf",
     "style-wasm": "d3fc5836f3f3aa6aa0c3baae55a26e31e59ce4fd"
   }
