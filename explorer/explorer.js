@@ -6752,8 +6752,8 @@ async function main() {
     json(new URL("./palette-names.json", import.meta.url)),
     json(new URL("./popular.json", import.meta.url)),
     // **The custom modes wait for the first frame** (008_custom_tiers): the record has run to
-    // about 1 MB since the lab tier (far less compressed on the wire), and only a link naming one needs it before the
-    // first frame, since the link is read against it. Otherwise it is fetched once the first
+    // about 2 MB since every mode carries knobs (036; far less compressed on the wire), and
+    // only a link naming one needs it before the first frame, since the link is read against it. Otherwise it is fetched once the first
     // frame is under way, and the select gains its Custom entries when it lands. The module
     // itself waits until a custom mode first draws.
     new URLSearchParams(window.location.search).has("custom") ? loadCustoms() : null,
