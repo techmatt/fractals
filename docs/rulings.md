@@ -30,8 +30,15 @@ conventions; this file holds what was ruled. A ruling changes by an edit here.
   (2026-11-05).
 - Lighting is a style layer only, never a catalog mode; the mode catalog and `de` stay unlit
   (Matt, 2026-11-04).
-- New modes enter the *Custom (lab)* tier; Matt promotes modes out of lab himself
-  (2026-11-19).
+- **Custom levels replace the Custom / Custom (lab) tiers** (Matt, 2026-11-28; wallpapers
+  129): Mandelnaut's mode menu shows one Custom section in three sub-groups, **Custom:
+  Great**, **Custom: Good**, and **Custom: Okay**, in that order, each listing its modes
+  by the catalog's rank. Levels and ranks are Matt's (the sibling's level picker).
+- **Every mode shows whatever knobs an artist would plausibly want** (Matt, 2026-11-28),
+  three to five each since wallpapers 129.
+- **dew_bloom_log and chrome_whorl_log are merged into dew_bloom and chrome_whorl**
+  (Matt, 2026-11-28): their old site names, `dew-bloom-log` and `chrome-whorl-log`,
+  open the merged mode wherever a saved link or URL names them.
 
 ## The explorer
 

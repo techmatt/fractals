@@ -39,7 +39,7 @@ import { appendFileSync, mkdirSync, readFileSync, readdirSync, writeFileSync } f
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { aliasesOf, knobRest, palettesOf, roundEven, wholeKnob } from "../../style.js";
+import { LEVELS, aliasesOf, knobRest, levelOf, palettesOf, roundEven, wholeKnob } from "../../style.js";
 import { Page, say, sleep } from "./lib.mjs";
 
 const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
@@ -460,7 +460,7 @@ async function leave(page) {
   // Out of the custom modes, the pool is given back (each worker holds its last frame's
   // memory, hundreds of megabytes, until it is terminated).
   if ((state.workers["style-worker.js"] ?? 0) > 0) finding("leave", "custom pool still held in an engine mode", { live: state.workers });
-  await set(page, "#mode", "custom");
+  await set(page, "#mode", LEVELS.find(({ level }) => level === levelOf(mode)).option);
   await pass(page);
   const again = await look(page, "leave", "back-to-custom");
   if (again.custom !== mode.name) finding("leave", "returning to custom did not reopen the last mode", { custom: again.custom });

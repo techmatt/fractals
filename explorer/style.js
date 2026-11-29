@@ -1,4 +1,4 @@
-// The custom render modes, Custom and Custom (lab): `style.wasm`, its worker pool, and what a view
+// The custom render modes, Custom: Great, Good, and Okay: `style.wasm`, its worker pool, and what a view
 // becomes as that module's request.
 //
 // A custom mode is one of the wallpaper project's published styles: a stack of layers
@@ -46,25 +46,31 @@ export function poolSize(threads = globalThis.navigator?.hardwareConcurrency ?? 
 }
 
 /**
- * The two tiers the published modes come in (wallpapers 050, Matt's ruling), each its own
- * entry of the Mode select: **curated** (four or five knobs, kept pictures only) and
- * **lab** (knobs optional, an example may be a round-one draft's place). The select's
- * value is `option`; a link never names the tier, only the mode (`custom=<name>`), and the
- * tier is the mode's record's, so a link or a saved view from before the tiers still opens.
+ * The three levels the published modes come in (Matt, 2026-11-28; wallpapers 129), the one
+ * Custom section of the Mode select in three sub-groups, each its own entry, in this order:
+ * **Custom: Great**, **Custom: Good**, and **Custom: Okay**. Within a level the modes go by
+ * the catalog's `rank` (`rankedOf`). The select's value is `option`; a link never names the
+ * level, only the mode (`custom=<name>`), and the level is the mode's record's, so a link or
+ * a saved view from before the levels still opens.
  */
-export const TIERS = [
-  { tier: "curated", option: "custom", label: "Custom", what: "The wallpaper project's published custom modes, drawn by its own compositor." },
-  {
-    tier: "lab",
-    option: "custom-lab",
-    label: "Custom (lab)",
-    what: "The wallpaper project's experimental custom modes: fewer controls, and some examples are first drafts.",
-  },
+export const LEVELS = [
+  { level: "great", option: "custom-great", label: "Custom: Great", what: "The best of the wallpaper project's custom modes, drawn by its own compositor." },
+  { level: "good", option: "custom-good", label: "Custom: Good", what: "More of the wallpaper project's custom modes, drawn by its own compositor." },
+  { level: "okay", option: "custom-okay", label: "Custom: Okay", what: "The rest of the wallpaper project's custom modes, drawn by its own compositor." },
 ];
 
-/** A mode's tier: its record's, and curated in a bundle from before the tiers. */
-export function tierOf(mode) {
-  return mode.tier === "lab" ? "lab" : "curated";
+/** A mode's level: its record's. A bundle from before the levels names a tier instead, its
+ *  lab tier read as okay and the rest as great. */
+export function levelOf(mode) {
+  if (LEVELS.some(({ level }) => level === mode.level)) return mode.level;
+  return mode.tier === "lab" ? "okay" : "great";
+}
+
+/** A level's modes, best first: by the catalog's `rank`, else the bundle's order (which the
+ *  sibling writes best first). */
+export function rankedOf(bundle, level) {
+  const listed = bundle.modes.filter((mode) => levelOf(mode) === level);
+  return listed.map((mode, at) => [mode, at]).sort(([a, i], [b, j]) => (a.rank ?? i) - (b.rank ?? j) || i - j).map(([mode]) => mode);
 }
 
 /** The bundle, by public name: `{name, style, palette, variant, what, knobs, stack, shown}`. */
@@ -99,7 +105,7 @@ export function contractOf(bundle) {
  * A mode's palette set: each map the mode was kept in, with the values tuned for it, the
  * default (the stack's own, `values` empty) first. A bundle from before palette sets
  * carries none, and is the one map it names. **The same array every call**: callers tell
- * the default by identity (`entry === palettesOf(mode)[0]`), and a lab mode with no set
+ * the default by identity (`entry === palettesOf(mode)[0]`), and a mode with no set
  * read a fresh one-entry array each time as a palette of its own.
  *
  * The sibling's `bundle()` writes the mode's own map first in every set, keeps or none
@@ -174,6 +180,14 @@ export function aliasesOf(bundle) {
       const was = typeof alias === "string" ? set.find((entry) => entry.was === old)?.colormap : alias.colormap;
       out.set(old, { name: mode.name, palette: at(was) });
     }
+  }
+  // An alias names the merged style; one that was published under that name hyphenated
+  // (wallpapers 129's merges: `dew-bloom-log` into dew-bloom, `chrome-whorl-log` into
+  // chrome-whorl, Matt's ruling of 2026-11-28) is a saved link's `custom=` too.
+  const published = new Set(bundle.modes.map((mode) => mode.name));
+  for (const [old, alias] of [...out]) {
+    const spelled = old.replaceAll("_", "-");
+    if (spelled !== old && !out.has(spelled) && !published.has(spelled)) out.set(spelled, alias);
   }
   return out;
 }

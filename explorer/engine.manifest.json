@@ -1,5 +1,5 @@
 {
-  "built": "2026-11-28",
+  "built": "2026-11-29",
   "crate": "explorer/engine-wasm",
   "engine_changes": [
     "coloring::composite, coloring::modulate and direct_trap::Painter::trace are pub: visibility only, no signature moved, engine tests unmoved.",
@@ -26,5 +26,5 @@
   "raw_bytes": 965449,
   "rustc": "1.96.0 (ac68faa20 2026-05-25)",
   "schema": 1,
-  "wallpapers_commit": "952af19bca2c2a3a3e0d7bbaee0ef55782f38723"
+  "wallpapers_commit": "104ef5c462f9a1b987177ef00ebed5a52051eee7"
 }

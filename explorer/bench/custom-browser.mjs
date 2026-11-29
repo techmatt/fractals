@@ -2,7 +2,7 @@
 // downloaded through the page's own Download row, for `custom-compare.py --png`.
 //
 //   node explorer/bench/custom-browser.mjs <base url> <out dir> [--size 640x400] [--only <mode|style|keep>,…]
-//                                          [--tier curated|lab] [--wait <seconds>]
+//                                          [--level great|good|okay] [--wait <seconds>]
 //                                          [--workers <n>] [--port <debugging port>]
 //
 // **The page says when it is busy**: `#render-state` carries `data-busy` while a download
@@ -12,8 +12,8 @@
 // about 150 s for the whole download at 1000, two workers) and no press lands on
 // a page that would ignore it. `--wait` is a ceiling on one download, none by default.
 //
-// Chooses each mode's tier in the mode select (`Custom` or `Custom (lab)`, `style.js`'s
-// `TIERS`), picks the mode in the tier's own select, presses
+// Chooses each mode's level in the mode select (`Custom: Great`, `Custom: Good` or
+// `Custom: Okay`, `style.js`'s `LEVELS`), picks the mode in the level's own select, presses
 // each Example button, and saves a PNG at `--size` with the row's default 2×2 samples: the
 // whole path a reader's download takes, pool, tiles and encoder included. Each file lands
 // as `<style>__<n>.png`, the numbering `style wasm-parity` uses next door. Also writes a
@@ -28,7 +28,7 @@ import { fileURLToPath } from "node:url";
 import { open, sleep } from "./cdp.mjs";
 import { pinOf } from "./custom-pin.mjs";
 import { encode } from "../permalink.js";
-import { TIERS, offeredExamples, tierOf } from "../style.js";
+import { LEVELS, levelOf, offeredExamples } from "../style.js";
 
 const args = process.argv.slice(2);
 const [base, outArg] = args;
@@ -39,7 +39,7 @@ const option = (name, fallback) => {
 };
 const [width, height] = option("--size", "640x400").split("x").map(Number);
 const only = option("--only", null)?.split(",") ?? null;
-const tierOnly = option("--tier", null);
+const levelOnly = option("--level", null);
 const waitSeconds = Number(option("--wait", "Infinity"));
 /** Whether the page holds no control for a download (`data-busy` absent). */
 const idle = `document.getElementById("render-state").dataset.busy === undefined`;
@@ -102,7 +102,9 @@ await set("#download-height", height);
  *  and never read as new (008: when every Example of a mode downloaded under one file name,
  *  two ember-streams downloads the page said it saved were missed). */
 function empty() {
-  for (const name of readdirSync(landing)) rmSync(join(landing, name), { force: true });
+  // Only the page's own files: Chrome's component updater can land a locked `downloads.htm`
+  // (a 33 MB CRX, 036) under the download path, and removing it threw EPERM mid-run.
+  for (const name of readdirSync(landing)) if (name.endsWith(".png") || name.endsWith(".crdownload")) rmSync(join(landing, name), { force: true });
 }
 
 /** The file, once the page has let go of the controls: Chrome writes it a moment after the
@@ -124,9 +126,9 @@ for (const mode of bundle.modes) {
   const keepsNamed = only?.filter((each) => each.startsWith(`${mode.style}__`)) ?? [];
   const whole = !only || only.includes(mode.style) || only.includes(mode.name);
   if (!whole && keepsNamed.length === 0) continue;
-  if (tierOnly && tierOf(mode) !== tierOnly) continue;
-  // The tier's entry first: the custom select lists that tier's modes only.
-  const tier = TIERS.find((each) => each.tier === tierOf(mode)).option;
+  if (levelOnly && levelOf(mode) !== levelOnly) continue;
+  // The level's entry first: the custom select lists that level's modes only.
+  const level = LEVELS.find((each) => each.level === levelOf(mode)).option;
   // **A busy page ignores both selects** (a download in flight locks every control; 008:
   // frost-feather and molten-folds drew gear-halo's view and timed out), so the switch
   // waits for `data-busy` to go, then retries until the mode is the view's.
@@ -134,7 +136,7 @@ for (const mode of bundle.modes) {
   await waitIdle();
   // (011: on a loaded box, one switch from an idle page had not landed after 60 tries.)
   for (let tries = 0; tries < 600 && !(await browser.evaluate(switched)); tries++) {
-    if ((await browser.evaluate(`document.getElementById("mode").value`)) !== tier) await set("#mode", tier);
+    if ((await browser.evaluate(`document.getElementById("mode").value`)) !== level) await set("#mode", level);
     await set("#custom-mode", mode.name);
     await sleep(1000);
   }

@@ -37,6 +37,8 @@ when the harness exits, a crash or Ctrl+C included (`cdp.mjs`'s `killTree`, `end
   custom-natives.
 - `custom-changed.mjs` — the Examples a rebake owes a redraw against the bundle before it,
   as an `--only` list, and those that keep their last reading; node; prints, writes nothing.
+  `--requests` holds each Example's module request instead of its mode's record, so knob text
+  or a level owes nothing (036: 12 of 291 owed by request, all identical).
 - `custom-memory.mjs` — wasm memory a worker grows to per custom mode; node; prints. It and
   custom-parity call the module through `../style-glue.js`, the worker's own glue.
 - `custom-parity.mjs` — each mode's examples drawn through the page's request path; node;
@@ -51,10 +53,14 @@ when the harness exits, a crash or Ctrl+C included (`cdp.mjs`'s `killTree`, `end
   Chrome over `cdp.mjs`; takes a base URL (serve); writes PNGs, `page.png`, and `browser.jsonl`
   (stamped with the served bundle's pin) to an out dir. Waits on `#render-state`'s `data-busy`,
   held while a download has the controls, so a slow Example needs no timeout of its own.
-- Flags: every custom bench takes `--only`; the browser bench alone `--workers` and `--tier`;
+- Flags: every custom bench takes `--only`; the browser bench alone `--workers` and `--level`;
   `custom-parity.mjs` splits with `--shard i/n`, `i` from 0 to n−1 (`n/n` is refused);
   `--palette <entry>` on parity and natives draws an entry as `<id>@<entry>`. The natives and
   browser benches skip an id already drawn in the out dir.
+- `custom-knobs.mjs` — every knob of each mode drawn at both ends of its range at its first
+  Example, and with `--menu` the Mode select's three Custom sub-groups in order, each by rank,
+  and the merged modes' old names; Chrome over `cdp.mjs`; serve (base URL); appends to an out
+  `.jsonl`, skipping a knob it holds both ends of.
 - `custom-speed.mjs` — a custom pass stage by stage, a palette switch, and a download, per
   mode; Chrome over `cdp.mjs`; serve (base URL); appends to an out `.jsonl`.
 - `custom-compare.py` — holds parity's or browser's pictures to the natives byte for byte,

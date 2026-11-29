@@ -1,10 +1,10 @@
 # A custom mode, from a reference image to live in Mandelnaut
 
 A **custom mode** is one of the wallpaper project's published styles: a stack of layers over
-one orbit, drawn by its own compositor. Mandelnaut offers them in two tiers, the catalog
-row's `tier`, each its own render mode entry: **Custom** (`curated`) and **Custom (lab)**
-(`lab`), drawn by the same compositor compiled to WebAssembly (`explorer/style.wasm`), the
-pipeline's picture byte for byte. Below: the whole path, and the problems
+one orbit, drawn by its own compositor. Mandelnaut offers them in three levels, the
+row's `level`, each a mode entry listing its modes by `rank`: **Custom: Great**,
+**Custom: Good**, and **Custom: Okay**, drawn by the same compositor compiled to
+WebAssembly (`explorer/style.wasm`), the pipeline's picture byte for byte. Below: the whole path, and the problems
 met on the way. **wallpapers** is `C:\Code\fractal-wallpapers` (the style, its keeps, the
 catalog, the module's source); **website** is this one (the module as built, the bundle,
 the page); each half is its own item.
@@ -70,7 +70,7 @@ the page); each half is its own item.
 8. **The page picks the mode up by itself.** The select, knobs, matched map and Example
    buttons are all read from `custom-modes.json`; nothing in `custom.js` names a mode.
    `node explorer/bench/custom-counts.mjs` prints every number `style.test.mjs` pins that a
-   new mode **or a re-keep** moves: modes in all and by tier, keeps and buttons offered (in
+   new mode **or a re-keep** moves: modes in all and by level, keeps and buttons offered (in
    a test title too), the keeps not offered, the keeps no setting reaches (`UNREACHED`),
    and brass-foam's palette set. Edit those, then run the test. `explorer/README.md`'s
    *Custom modes* names the counts once.
@@ -114,8 +114,8 @@ the page); each half is its own item.
 - **The record** is `custom-modes.json`, fetched once the first frame is asked for, or
   before it where the link names a mode (the link and a Saved entry are read against it;
   the Saved tab waits); `style.wasm` is fetched the first time a custom mode draws. The
-  select gains the tier entries when it lands; each lists its own tier.
-- **The link** carries `custom=<public name>`, never the tier, `tuned=<map>` (one of the
+  select gains the level entries when it lands, its modes by rank.
+- **The link** carries `custom=<public name>`, never the level, `tuned=<map>` (one of the
   mode's palette set; the set's first, the mode's own map, is never written),
   `knobs=name:value,…` (defaults left out, in the mode's knob order), `matched=0`,
   `autotone=0`, and `projection=name:value,…` (a place's log-polar members), widening
@@ -132,7 +132,7 @@ the page); each half is its own item.
   the kept frame lacks is measured afresh (`StylePool.drawing`, `placeOf`). A palette
   already drawn at this view comes back from `explorer.js`'s `customDrawn`.
 - **Old names**: a style merged into a published mode (the catalog row's `aliases`) still
-  opens, as `custom=<old name>` read as the mode at the palette entry whose `was` it is
+  opens, as `custom=<old name>` (hyphenated too) read as the mode at the palette entry whose `was` it is
   (`style.js`'s `aliasesOf`), written back under the mode's name.
 - **Matched palette** (on by default) draws with the chosen palette of the set, shows it on
   the strip, and holds every palette control. Off, the view's palette and Reverse reach the

@@ -1,4 +1,4 @@
-// The custom render modes, Custom and Custom (lab), without a browser: what a link says, what an
+// The custom render modes, Custom: Great, Good, and Okay, without a browser: what a link says, what an
 // example location opens with, and what a view becomes as `style.wasm`'s request.
 //
 // The pictures themselves are held elsewhere, because they take minutes: `bench/
@@ -42,9 +42,10 @@ import {
   requestOf,
   roundEven,
   stackOf,
-  tierOf,
+  levelOf,
+  rankedOf,
   tilesOf,
-  TIERS,
+  LEVELS,
   withValues,
 } from "./style.js";
 
@@ -114,15 +115,15 @@ const TUNNEL_STACK = {
  * Synthetic modes, shaped as the bundle's (held by the first test below), each standing for
  * what the mechanics need and no published mode is guaranteed to keep:
  *
- * - `test-lobes` (curated): a `*` knob path, a fractional knob with a range to refuse, a
+ * - `test-lobes` (great, second): a `*` knob path, a fractional knob with a range to refuse, a
  *   whole-number knob (`stir_length`, a stir's `steps`), and a two-target knob with a floor
  *   (`brightness`, as veil-drift's, wallpapers 116); its second keep was drawn without the
  *   tone pass, so it opens with Auto tone off.
- * - `test-foam` (curated): a palette set of five, one entry tuning a knob's member away from
+ * - `test-foam` (great, first): a palette set of five, one entry tuning a knob's member away from
  *   its default (as brass-foam's greenhorn, 022_bug_hunt) and one named with a space.
- * - `test-tunnel` (lab): a log-polar projection, a place with projection members, and a
+ * - `test-tunnel` (okay): a log-polar projection, a place with projection members, and a
  *   whole-number knob kept at three turns.
- * - `test-feather` (lab): a Phoenix place naming no constants, no knobs, no palette set.
+ * - `test-feather` (good): a Phoenix place naming no constants, no knobs, no palette set.
  */
 const FIXTURE = {
   schema: 1,
@@ -133,7 +134,8 @@ const FIXTURE = {
     {
       name: "test-lobes",
       style: "test_lobes",
-      tier: "curated",
+      level: "great",
+      rank: 2,
       palette: "test_lobes",
       palettes: [{ colormap: "test_lobes", values: {} }],
       aliases: [],
@@ -168,7 +170,8 @@ const FIXTURE = {
     {
       name: "test-foam",
       style: "test_foam",
-      tier: "curated",
+      level: "great",
+      rank: 1,
       palette: "test_foam",
       palettes: [
         { colormap: "test_foam", values: {} },
@@ -195,7 +198,8 @@ const FIXTURE = {
     {
       name: "test-tunnel",
       style: "test_tunnel",
-      tier: "lab",
+      level: "okay",
+      rank: 1,
       palette: "test_tunnel",
       aliases: [],
       variant: "current",
@@ -220,7 +224,8 @@ const FIXTURE = {
     {
       name: "test-feather",
       style: "test_feather",
-      tier: "lab",
+      level: "good",
+      rank: 1,
       palette: "test_feather",
       aliases: [],
       variant: "current",
@@ -272,40 +277,50 @@ const EXAMPLES = bundle.modes.flatMap((mode) => mode.shown.map((shown, index) =>
  *  stack. Since 5652962 (111) six fewer: cube-facets' five are reached again, `asRead`
  *  filling a post stage's `opacity` as its `facets` knob spells it (they were unreached
  *  since 436184b, 108), and satin-spiral's second (`glossy_spirals__1`) by `withoutDropped`,
- *  its entry's layer at opacity 0 left out of the keep. `bench/custom-counts.mjs` prints
- *  this list as `unreached (all keeps)`. */
+ *  its entry's layer at opacity 0 left out of the keep. Since 5fb81c5 (129) five reached by
+ *  the knobs every mode now publishes (frost-stipple's, grain-fans', draped-folds' two and
+ *  starburst-veils'), and four more unreached: the merged `_log` Examples (dew-bloom's
+ *  last three, chrome-whorl's third), whose `transform: log` no numeric knob reaches.
+ *  `bench/custom-counts.mjs` prints this list as `unreached (all keeps)`. */
 const UNREACHED = [
-  "teal_filaments__1",
-  "star_eye__2",
-  "flame_veil_chalk__2",
-  "flame_wisp_amber__0",
   "flame_wisp_spark__0",
   "banded_lines__1",
   "scaled_folds__0",
   "tri_mosaic__1",
   "tri_mosaic__2",
-  "stirred_ink__2",
   "paper_layers__1",
-  "hairline_rays__0",
-  "frost_stipple__0",
-  "grain_fans__0",
-  "draped_folds__0",
-  "draped_folds__1",
   "feather_plumes__0",
   "storm_clouds__0",
-  "starburst_veils__0",
+  "flame_wisp_amber__0",
+  "stirred_ink__2",
+  "hairline_rays__0",
+  "dew_bloom__8",
+  "dew_bloom__9",
+  "dew_bloom__10",
+  "teal_filaments__1",
+  "star_eye__2",
+  "flame_veil_chalk__2",
+  "chrome_whorl__2",
 ];
 
-test("the bundle is the 55 published modes in two tiers, each with an example", () => {
+test("the bundle is the 53 published modes in three levels, each with an example", () => {
   assert.equal(bundle.schema, 1);
-  assert.equal(bundle.modes.length, 55);
-  const tiers = bundle.modes.map((mode) => tierOf(mode));
-  assert.equal(tiers.filter((tier) => tier === "curated").length, 13);
-  assert.equal(tiers.filter((tier) => tier === "lab").length, 42);
+  assert.equal(bundle.modes.length, 53);
+  const levels = bundle.modes.map((mode) => mode.level);
+  assert.deepEqual(
+    LEVELS.map(({ level }) => levels.filter((each) => each === level).length),
+    [15, 22, 16],
+  );
+  // Best first (the sibling's `bundle()`): by level, then the ranks 1..n of each.
+  assert.deepEqual(levels, [...levels].sort((a, b) => LEVELS.findIndex((x) => x.level === a) - LEVELS.findIndex((x) => x.level === b)));
+  for (const { level } of LEVELS) {
+    const ranks = bundle.modes.filter((mode) => mode.level === level).map((mode) => mode.rank);
+    assert.deepEqual(ranks, ranks.map((_, at) => at + 1), level);
+  }
   for (const mode of bundle.modes) {
     assert.ok(mode.shown.length > 0, mode.name);
-    // A curated mode has four or five knobs (the catalog's tier rule); a lab mode may have none.
-    if (tierOf(mode) === "curated") assert.ok(mode.knobs.length >= 3 && mode.knobs.length <= 5, mode.name);
+    // Every mode carries three to five knobs (Matt's ruling, the catalog's `KNOBS`, 129).
+    assert.ok(mode.knobs.length >= 3 && mode.knobs.length <= 5, mode.name);
     assert.ok(bundle.colormaps[mode.palette], `${mode.name}'s map is carried`);
     for (const knob of mode.knobs) {
       assert.ok(knob.range[0] <= knob.default && knob.default <= knob.range[1], `${mode.name} ${knob.name}`);
@@ -328,16 +343,18 @@ test("the keeps no setting reaches are the bundle's own list", () => {
   assert.deepEqual(unreached, UNREACHED);
 });
 
-test("each mode offers one button a picture: 287 of the 291 keeps", () => {
+test("each mode offers one button a picture: 286 of the 291 keeps", () => {
   const offered = bundle.modes.flatMap((mode) => offeredExamples(mode, encode).map(({ index }) => `${mode.style}__${index}`));
-  assert.equal(offered.length, 287);
+  assert.equal(offered.length, 286);
   assert.equal(EXAMPLES.length, 291);
-  // star-eye's third keep draws its second's picture under the published settings, and
-  // draped-folds' second its first's (both kept at the same place under round variants).
-  // Since 111, dew-bloom's fourth and cube-facets' sixth are its try-again re-keeps of the
-  // showcase tile at c06, filed into the entry the first showcase keep opens on: the same
-  // button as dew-bloom's second and cube-facets' second.
-  const unoffered = ["star_eye__2", "draped_folds__1", "dew_bloom__3", "cube_facets__5"];
+  // star-eye's third keep draws its second's picture under the published settings (kept at
+  // the same place under a round variant; draped-folds' second, the same, is reached by its
+  // knobs since 129 and offered again). Since 111, dew-bloom's fourth and cube-facets' sixth
+  // are its try-again re-keeps of the showcase tile at c06, filed into the entry the first
+  // showcase keep opens on: the same button as dew-bloom's second and cube-facets' second.
+  // Since 129, two of the merged `_log` Examples dew-bloom gained draw an earlier button's
+  // picture under the published settings, no knob reaching `transform: log`.
+  const unoffered = ["cube_facets__5", "dew_bloom__3", "dew_bloom__8", "dew_bloom__9", "star_eye__2"];
   assert.deepEqual(
     EXAMPLES.map(([, , id]) => id).filter((id) => !offered.includes(id)),
     unoffered,
@@ -437,12 +454,24 @@ test("a download names the Example its view is at, at every Example of every mod
   }
 });
 
-test("the bundle as baked names fourteen old names, each opening a mode it carries", () => {
+test("the bundle as baked names thirty-two old names, each opening a mode it carries", () => {
   // Wallpapers 083's `style bundle`: the styles merged into satin-spiral, smooth-bands,
-  // glass-beads and feather-plumes (`bench/custom-counts.mjs`'s `aliases` line). Which old
+  // glass-beads and feather-plumes, and since 129 dew_bloom_log and chrome_whorl_log, each
+  // also in its hyphenated spelling (`bench/custom-counts.mjs`'s `aliases` line). Which old
   // name opens which mode is the fixture's to test, below; here only that each still lands.
   const baked = aliasesOf(bundle);
-  assert.equal(baked.size, 14);
+  assert.equal(baked.size, 32);
+  // The two merged modes' site names (Matt, 2026-11-28): a saved link naming one opens the
+  // mode it went into, and is written back under that mode's name.
+  for (const [old, into] of [
+    ["dew-bloom-log", "dew-bloom"],
+    ["chrome-whorl-log", "chrome-whorl"],
+  ]) {
+    assert.equal(baked.get(old)?.name, into, old);
+    const view = parse(`v=4&custom=${old}`, CONTEXT);
+    assert.equal(view.custom.name, into, old);
+    assert.match(emit(view, CONTEXT), new RegExp(`custom=${into}(&|$)`), old);
+  }
   for (const [old, { name, palette }] of baked) {
     const mode = modes.get(name);
     assert.ok(mode, `${old} opens ${name}, which the bundle carries`);
@@ -503,19 +532,24 @@ test("a Phoenix place opens with its constants, the engine's defaults where it n
   assert.deepEqual(location.family.z_prev.map(Number), [0, 0]);
 });
 
-test("each tier is a select entry of its own, and a mode's tier is its record's", () => {
+test("each level is a select entry of its own, in Matt's order, and a mode's level is its record's", () => {
   assert.deepEqual(
-    TIERS.map(({ option, label }) => [option, label]),
+    LEVELS.map(({ option, label }) => [option, label]),
     [
-      ["custom", "Custom"],
-      ["custom-lab", "Custom (lab)"],
+      ["custom-great", "Custom: Great"],
+      ["custom-good", "Custom: Good"],
+      ["custom-okay", "Custom: Okay"],
     ],
   );
-  assert.equal(tierOf(FOAM), "curated");
-  assert.equal(tierOf(FEATHER), "lab");
-  // A bundle from before the tiers is all curated.
-  assert.equal(tierOf({ name: "old" }), "curated");
-  // A link names the mode, never the tier: a lab mode's link is `custom=<name>` too.
+  assert.equal(levelOf(FOAM), "great");
+  assert.equal(levelOf(FEATHER), "good");
+  // A bundle from before the levels named a tier: lab is okay, the rest great.
+  assert.equal(levelOf({ name: "old", tier: "lab" }), "okay");
+  assert.equal(levelOf({ name: "old" }), "great");
+  // Within a level, by rank, whatever the bundle's order.
+  assert.deepEqual(rankedOf(FIXTURE, "great").map((mode) => mode.name), ["test-foam", "test-lobes"]);
+  assert.deepEqual(rankedOf(FIXTURE, "okay").map((mode) => mode.name), ["test-tunnel"]);
+  // A link names the mode, never the level: every mode's link is `custom=<name>`.
   const view = parse("v=4&custom=test-feather", FIXED);
   assert.equal(view.custom.name, "test-feather");
   assert.equal(emit(view, FIXED), "v=4&custom=test-feather&p=twilight_shifted");

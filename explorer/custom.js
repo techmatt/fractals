@@ -1,8 +1,9 @@
 // The custom render modes' controls, and their picture.
 //
-// The mode select's last two entries, one a tier (`style.js`'s `TIERS`): Custom and Custom
-// (lab). Choosing one shows a second select of that tier's published modes by their public
-// names, Matched palette and Auto tone, the mode's knobs as sliders
+// The mode select's last three entries, the one Custom section's sub-groups, a level each
+// (`style.js`'s `LEVELS`): Custom: Great, Custom: Good, and Custom: Okay. Choosing one shows a
+// second select of that level's published modes by their public names, in rank order,
+// Matched palette and Auto tone, the mode's knobs as sliders
 // with a reset, and one button per example location. Everything here writes `view.custom`
 // (`permalink.js`'s `CUSTOM_KEY` has its link keys) and asks the page to draw; the picture
 // itself is `style.js`'s pool, three steps on several workers. The page hands in what it
@@ -17,26 +18,27 @@ import {
   exampleQuery,
   freshCustom,
   knobRest,
+  levelOf,
   modesOf,
   offeredExamples,
   paletteOf,
   palettesOf,
+  rankedOf,
   requestOf,
   roundEven,
-  tierOf,
   wholeKnob,
   SUPERSAMPLE,
-  TIERS,
+  LEVELS,
 } from "./style.js";
 
-/** The mode select's entries for the custom modes, a tier each, by `option`. Never a name in
+/** The mode select's entries for the custom modes, a level each, by `option`. Never a name in
  *  `permalink.js`'s `MODES`, which the Walk tab's roster and the gallery's facets are built
  *  from: a custom mode is in neither. */
-export { TIERS };
+export { LEVELS };
 
-/** The tier entry an option value names, or `undefined` for an engine mode. */
-export function tierOption(value) {
-  return TIERS.find((each) => each.option === value);
+/** The level entry an option value names, or `undefined` for an engine mode. */
+export function levelOption(value) {
+  return LEVELS.find((each) => each.option === value);
 }
 
 /** Where the module and the record are, beside the page. */
@@ -88,14 +90,14 @@ export function install(bundle, host) {
   let pool = null;
   let starting = null;
 
-  /** The tier the picker lists, which is the view's mode's: the picker offers one tier. */
+  /** The level the picker lists, which is the view's mode's: the picker offers one level,
+   *  best first. */
   let listing = null;
-  function list(tier) {
-    if (listing === tier) return;
-    listing = tier;
+  function list(level) {
+    if (listing === level) return;
+    listing = level;
     picker.replaceChildren();
-    for (const mode of bundle.modes) {
-      if (tierOf(mode) !== tier) continue;
+    for (const mode of rankedOf(bundle, level)) {
       const option = document.createElement("option");
       option.value = mode.name;
       option.textContent = mode.name;
@@ -264,7 +266,7 @@ export function install(bundle, host) {
     note.textContent = "";
     if (custom === null) return;
     const mode = modeOf(custom);
-    list(tierOf(mode));
+    list(levelOf(mode));
     if (built !== mode.name) build(mode);
     picker.value = mode.name;
     matched.checked = custom.matched !== false;
@@ -283,7 +285,7 @@ export function install(bundle, host) {
     }
     for (const control of [picker, matched, autotone, reset]) control.disabled = busy;
     reset.disabled = busy || Object.keys(custom.knobs).length === 0;
-    // A lab mode may publish no knobs: no sliders, and nothing to reset.
+    // A mode publishing no knobs (none since wallpapers 129) has no sliders, and nothing to reset.
     reset.hidden = knobs.hidden = mode.knobs.length === 0;
     for (const knob of mode.knobs) {
       const value = custom.knobs[knob.name] ?? knobRest(mode, paletteOf(mode, custom), knob);
@@ -305,9 +307,6 @@ export function install(bundle, host) {
     }
     for (const button of examples.querySelectorAll("button")) button.disabled = busy;
     note.textContent =
-      (tierOf(mode) === "lab"
-        ? "Lab: modes still in development, with fewer controls; an example may be a first draft. "
-        : "") +
       "Drawn by the wallpaper project's own compositor, a quick preview first; " +
       "the slowest modes take a minute or more to finish." +
       (set.length > 1
@@ -387,24 +386,24 @@ export function install(bundle, host) {
     };
   }
 
-  /** The mode a tier's entry opens: `last` if it is that tier's, else the tier's first. */
-  function openingOf(tier, last = null) {
-    const mine = last !== null && modes.has(last) && tierOf(modes.get(last)) === tier;
-    return mine ? last : bundle.modes.find((mode) => tierOf(mode) === tier)?.name;
+  /** The mode a level's entry opens: `last` if it is that level's, else the level's best. */
+  function openingOf(level, last = null) {
+    const mine = last !== null && modes.has(last) && levelOf(modes.get(last)) === level;
+    return mine ? last : rankedOf(bundle, level)[0]?.name;
   }
 
-  /** The tiers this bundle has a mode in, in `TIERS` order: the select's entries. */
-  const tiers = TIERS.filter(({ tier }) => bundle.modes.some((mode) => tierOf(mode) === tier));
+  /** The levels this bundle has a mode in, in `LEVELS` order: the select's entries. */
+  const levels = LEVELS.filter(({ level }) => bundle.modes.some((mode) => levelOf(mode) === level));
 
-  /** The select's value for a custom view: its mode's tier's option. */
+  /** The select's value for a custom view: its mode's level's option. */
   function optionOf(custom) {
-    const tier = tierOf(modes.get(custom.name));
-    return TIERS.find((each) => each.tier === tier).option;
+    const level = levelOf(modes.get(custom.name));
+    return LEVELS.find((each) => each.level === level).option;
   }
 
   return {
     modes,
-    tiers,
+    levels,
     openingOf,
     optionOf,
     sync,

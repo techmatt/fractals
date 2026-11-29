@@ -50,7 +50,7 @@ import * as screensaver from "./screensaver.js";
 import * as browse from "./browse.js";
 import * as dives from "./dives.js";
 import * as customUi from "./custom.js";
-import { MAX_CUSTOM_SAMPLES, contractOf, poolSize, tierOf, workersFor } from "./style.js";
+import { MAX_CUSTOM_SAMPLES, contractOf, levelOf, poolSize, workersFor } from "./style.js";
 import { Trail } from "./undo.js";
 import { heldOut, stopOf } from "./outermost.js";
 import { tracker } from "./pointers.js";
@@ -3454,14 +3454,15 @@ function syncLevel() {
  */
 function syncModes() {
   const wanted = listedModes(view.mode);
-  // **The custom entries, Custom and Custom (lab), are appended here and never listed** by
-  // `listedModes`, which is the Walk tab's roster too: a walk draws engine modes only.
-  const tiers = customs?.tiers ?? [];
-  const options = [...wanted, ...tiers.map(({ option }) => option)];
+  // **The custom entries, Custom: Great, Custom: Good, and Custom: Okay, are appended here and
+  // never listed** by `listedModes`, which is the Walk tab's roster too: a walk draws engine
+  // modes only.
+  const levels = customs?.levels ?? [];
+  const options = [...wanted, ...levels.map(({ option }) => option)];
   const showing = [...modePicker.options].map((option) => option.value);
   if (options.join() !== showing.join()) {
     fill(modePicker, wanted, IDENTITIES);
-    for (const { option: value, label, what } of tiers) {
+    for (const { option: value, label, what } of levels) {
       const option = document.createElement("option");
       option.value = value;
       option.textContent = label;
@@ -4353,10 +4354,10 @@ async function startSaved() {
       parseImport: saving.parseImport,
       shownName,
       planeName,
-      // A custom entry is labelled by its mode's tier's select entry: Custom, Custom (lab).
+      // A custom entry is labelled by its mode's level's select entry: Custom: Great, ….
       customLabel: (name) => {
         const mode = customs?.modes.get(name);
-        return mode ? customUi.TIERS.find(({ tier }) => tier === tierOf(mode))?.label : undefined;
+        return mode ? customUi.LEVELS.find(({ level }) => level === levelOf(mode))?.label : undefined;
       },
       open: (query) => {
         openAny(query, { from: "saved" });
@@ -6067,16 +6068,16 @@ const TOGGLE_KEYS = {
 /** A new mode keeps the place and drops the parameters, because they belonged to
  *  the mode that is being left. The texture is the one exception — see `heldWeight`. */
 modePicker.addEventListener("change", () => {
-  const tier = customUi.tierOption(modePicker.value);
-  if (tier !== undefined) {
+  const level = customUi.levelOption(modePicker.value);
+  if (level !== undefined) {
     if (locked()) {
       syncModes();
       return;
     }
-    // The tier's first mode, or the one this view was last in where it is that tier's.
-    // From one tier's entry to the other's, the view's own mode counts as the last.
+    // The level's best mode, or the one this view was last in where it is that level's.
+    // From one level's entry to another's, the view's own mode counts as the last.
     if (view.custom) lastCustom = view.custom.name;
-    const name = customs.openingOf(tier.tier, lastCustom);
+    const name = customs.openingOf(level.level, lastCustom);
     setCustom({ name, palette: null, knobs: {}, matched: true, autotone: true, projection: null });
     return;
   }
