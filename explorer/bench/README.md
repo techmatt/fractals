@@ -43,10 +43,18 @@ when the harness exits, a crash or Ctrl+C included (`cdp.mjs`'s `killTree`, `end
   writes `<id>.rgba` and `results.jsonl`, each row stamped with the bundle's pin, to an out dir.
 - `custom-natives.mjs` — the native picture of each offered Example via the sibling's
   `style render`; node; needs the sibling and its `.venv`; writes `<id>.native.png` and
-  `<id>.native.json` (the sibling's HEAD and trees it was drawn at) to an out dir.
+  `<id>.native.json` (the sibling's HEAD and trees it was drawn at) to an out dir. One process
+  per out dir: `style render` rewrites its `renders.jsonl`, and two at once corrupt it (every
+  later render fails `JSONDecodeError`); use a fresh dir, as a stale id reads `NO NATIVE`. Names
+  and skips a button opening with Auto tone off.
 - `custom-browser.mjs` — each mode's examples downloaded through the served page's Download row;
   Chrome over `cdp.mjs`; takes a base URL (serve); writes PNGs, `page.png`, and `browser.jsonl`
-  (stamped with the served bundle's pin) to an out dir.
+  (stamped with the served bundle's pin) to an out dir. Waits on `#render-state`'s `data-busy`,
+  held while a download has the controls, so a slow Example needs no timeout of its own.
+- Flags: every custom bench takes `--only`; the browser bench alone `--workers` and `--tier`;
+  `custom-parity.mjs` splits with `--shard i/n`, `i` from 0 to n−1 (`n/n` is refused);
+  `--palette <entry>` on parity and natives draws an entry as `<id>@<entry>`. The natives and
+  browser benches skip an id already drawn in the out dir.
 - `custom-speed.mjs` — a custom pass stage by stage, a palette switch, and a download, per
   mode; Chrome over `cdp.mjs`; serve (base URL); appends to an out `.jsonl`.
 - `custom-compare.py` — holds parity's or browser's pictures to the natives byte for byte,

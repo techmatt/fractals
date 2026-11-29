@@ -63,7 +63,7 @@ the page); each half is its own item.
    The bare command moves the pin when any module's source moved (*Problems*, 1) and
    rebuilds `engine.wasm` (a report names its bytes moving); `--style` writes the bundle
    with the sibling's `style bundle`. A prompt naming the commit pins there, and a later
-   sibling commit is the next rebake's (030): one moving a source tree mid-run turns the
+   sibling commit is the next rebake's: one moving a source tree mid-run turns the
    natives drawn after it into `PIN` misses (step 9), reported, not chased. Naming none,
    re-read the sibling's `HEAD` before committing: a `data/styles/` commit mid-item moves
    the target (re-pin, diff `custom-modes.json`).
@@ -76,16 +76,12 @@ the page); each half is its own item.
    *Custom modes* names the counts once.
 9. **Hold every Example to its button's native picture**, at 640x400 2×2.
    `custom-natives.mjs` draws each offered button with the sibling's `style render` at its
-   place, palette and knobs (the published look, *Problems*, 2), 2 to 70 s each at one
-   thread (the showcase's deep seats the slow end; Node's side twice that or worse,
-   scaled-folds' 2 min: shard it). One
-   process per out directory: `style render` rewrites its `renders.jsonl`, and two at once
-   corrupt it (every later render fails `JSONDecodeError`). Use fresh out directories (a
-   stale id reads `NO NATIVE`). **Redraw only what moved**: `custom-changed.mjs` against the
+   place, palette and knobs (the published look, *Problems*, 2); the deep showcase seats
+   are the slow end, and Node's side slower still (shard it). Out directories and flags:
+   `explorer/bench/README.md`. **Redraw only what moved**: `custom-changed.mjs` against the
    bundle before the rebake lists the Examples owed (`--only`) and those keeping the last
-   reading, valid while the sibling's `engine/` and `style-wasm/` hold still between pins
-   (028 drew 206 and reused 42, 031 drew 46 and reused 241; the whole set, hours at three
-   threads).
+   reading, valid while the sibling's `engine/` and `style-wasm/` hold still between pins;
+   the whole set takes hours.
    **Draw both sides at one pin**: the natives come from the sibling's `HEAD` as they run,
    the Node and page sides from the committed bundle, so a sibling commit mid-run is a
    `PIN` miss (each row carries the bundle's pin, each native a `.native.json` of the trees
@@ -105,15 +101,10 @@ the page); each half is its own item.
    The tolerance is identical, on Windows; a miss is a finding, bar one kind. A button
    opening with Auto tone off (silk-waves' round-one keeps) `custom-natives.mjs` names and
    skips: hold it to `wasm-parity`'s picture (`--stack keep` draws each keep's own stack
-   against those). The five flame-veil misses closed at wallpapers 116 (`libm`'s trig). A
-   miss only the browser run has (it presses each
-   Example and saves through the Download row) is the page's. Look at its PNGs beside the
-   keep JPEGs (`fractal-drive-sync/style-keeps/<style>/`) too. Every bench takes `--only`;
-   the browser bench alone `--workers` and `--tier`; `custom-parity.mjs` splits with
-   `--shard i/n`, `i` from 0 to n−1 (`n/n` is refused). A palette entry no Example opens on
-   is held with `--palette <entry>` on the first two, drawn as `<id>@<entry>`. The browser
-   bench waits on `#render-state`'s `data-busy`, held while a download has the controls, so
-   a slow Example needs no timeout of its own.
+   against those). A miss only the browser run has (it presses each Example and saves
+   through the Download row) is the page's. Look at its PNGs beside the keep JPEGs
+   (`fractal-drive-sync/style-keeps/<style>/`) too. A palette entry no Example opens on is
+   held with `--palette <entry>` on the first two, drawn as `<id>@<entry>`.
 10. **Release:** the site's usual checks (`CLAUDE.md`'s *Checks to run before committing*,
     and `builder check` with the checkout, reading its skips), then commit `style.wasm`,
     `custom-modes.json`, both manifests and whatever else moved; Pages serves the commit.
